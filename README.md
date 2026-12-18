@@ -3,7 +3,7 @@
 Simulador de práctica del Módulo 6 (Evaluación, retroalimentación y datos) del MOOC "Habilidades Digitales e IA para la Práctica Docente". Imita las pantallas de Drive, Formularios, Documentos, Gemini y Hojas de cálculo para que los docentes practiquen en un entorno seguro.
 
 - No usa inteligencia artificial ni envía datos a ningún servidor.
-- Las respuestas de Gemini son ejemplos preparados para el simulador.
+- Las respuestas de Gemini son ejemplos reales guardados para practicar.
 - Los datos son ficticios (códigos E01 a E25).
 - No es un producto de Google ni está afiliado a Google.
 
