@@ -569,13 +569,13 @@ const COLS='ABCDEFGHIJKL'.split('');
 const HDR=['Código','Trabajo 1 (en clase)','Trabajo 2','Trabajo 3','Trabajo 4','Promedio','Entrega 2','Entrega 3','Entrega 4','Entregas pendientes'];
 function cellVal(d,c,rowNum){const i=COLS.indexOf(c);if(i===0)return d.c;if(i<5)return d.t[i-1]??'';
  if(c==='F')return (H.f===2||(H.f===1&&rowNum===2))?nf(d.avg):'';if(i>=6&&i<=8)return d.e[i-6];
- if(c==='J')return (H.j===2||(H.j===1&&rowNum===2))?d.pend:'';if(c==='K')return (H.k===2||(H.k===1&&rowNum===2))?(d.avg<6?'Apoyo':'En curso'):'';return ''}
-const FORM={F:'=PROMEDIO(B{r}:E{r})',J:'=CONTAR.SI(G{r}:I{r};"Pendiente")',K:'=SI(F{r}<6;"Apoyo";"En curso")'};
-function hasForm(c,r){return r>=2&&(c==='F'&&(H.f===2||(H.f===1&&r===2)))||(c==='J'&&(H.j===2||(H.j===1&&r===2)))||(c==='K'&&(H.k===2||(H.k===1&&r===2)))}
+ if(c==='J')return (H.j===2||(H.j===1&&rowNum===2))?d.pend:'';if(c==='K')return (H.k===2||(H.k===1&&rowNum===2))?(d.avg<6?'Apoyo':'En curso'):'';if(c==='L')return H.l&&rowNum===2?CAL.filter(x=>x.avg<6).length:'';return ''}
+const FORM={F:'=PROMEDIO(B{r}:E{r})',J:'=CONTAR.SI(G{r}:I{r};"Pendiente")',K:'=SI(F{r}<6;"Apoyo";"En curso")',L:'=CONTAR.SI(F2:F26;"<6")'};
+function hasForm(c,r){return r>=2&&(c==='F'&&(H.f===2||(H.f===1&&r===2)))||(c==='J'&&(H.j===2||(H.j===1&&r===2)))||(c==='K'&&(H.k===2||(H.k===1&&r===2)))||(c==='L'&&H.l&&r===2)}
 APPS.sheets={tab:'Hojas de cálculo',h:()=>{let rows='';const vis=H.order.map((ix,p)=>({d:CAL[ix],r:p+2})).filter(o=>!H.filt||!H.hide.includes(o.d.pend));
  rows+=`<tr class="h"><th class="rh" id="selAll" role="button" tabindex="0" aria-label="Seleccionar todo" style="cursor:pointer">◢</th>`+'';
  rows='<tr><th id="selAll" role="button" tabindex="0" aria-label="Seleccionar toda la hoja" style="cursor:pointer;'+(H.all?'background:#d3e3fd':'')+'">◢</th>'+COLS.map(c=>`<th class="colh ${H.all||(H.colF&&c==='F')?'on':''}" id="ch${c}">${c}</th>`).join('')+'</tr>';
- rows+=`<tr class="h"><th class="rh">1</th>${COLS.map((c,i)=>`<td id="c-${c}1" data-c="${c}" data-r="1">${i<10?HDR[i]:(c==='K'&&H.k1?'Situación':'')}${H.filt&&i<11&&(i<10||H.k1)?`<button class="fic" ${c==='J'?'id="fJ"':''} data-fi="${c}" aria-label="Filtro de la columna ${c}">▼</button>`:''}</td>`).join('')}</tr>`;
+ rows+=`<tr class="h"><th class="rh">1</th>${COLS.map((c,i)=>`<td id="c-${c}1" data-c="${c}" data-r="1">${i<10?HDR[i]:(c==='K'&&H.k1?'Situación':c==='L'&&H.l1?'Menores que 6':'')}${H.filt&&i<11&&(i<10||H.k1)?`<button class="fic" ${c==='J'?'id="fJ"':''} data-fi="${c}" aria-label="Filtro de la columna ${c}">▼</button>`:''}</td>`).join('')}</tr>`;
  vis.forEach(({d,r})=>{rows+=`<tr><th class="rh">${r}</th>${COLS.map(c=>{const v=cellVal(d,c,r),num=typeof v==='number'||/^\d/.test(String(v));const cur=H.cur===c+r;const or=H.cf&&c==='F'&&v!==''&&d.avg<6;
   const handle=cur&&hasForm(c,r)&&r===2&&((c==='F'&&H.f===1)||(c==='J'&&H.j===1)||(c==='K'&&H.k===1))?'<button class="handle" id="hdl" aria-label="Copiar la fórmula hacia abajo"></button>':'';
   return `<td id="c-${c}${r}" data-c="${c}" data-r="${r}" class="${num?'num':''} ${cur?'cur':''} ${H.all||(H.colF&&c==='F')?'selc':''} ${or?'orange':''}">${esc(v)}${handle}</td>`}).join('')}</tr>`});
@@ -596,13 +596,13 @@ APPS.sheets={tab:'Hojas de cálculo',h:()=>{let rows='';const vis=H.order.map((i
   if(H.panel)bindCf()}};
 const norm=t=>t.replace(/\s+/g,'').toUpperCase().replace(/[“”]/g,'"');
 function commit(t){const c=H.cur&&H.cur[0],r=H.cur&&+H.cur.slice(1);if(!H.cur)return;const n=norm(t);
- if(r>=2&&['F','J','K'].includes(c)){if(r!==2){toast('Escribe la fórmula en la fila 2. Después la copias hacia abajo.');return}
+ if(r>=2&&['F','J','K','L'].includes(c)){if(r!==2){toast('Escribe la fórmula en la fila 2. Después la copias hacia abajo.');return}
   const exp=norm(FORM[c].replace(/\{r\}/g,2));
-  if(n===exp){if(c==='F')H.f=Math.max(H.f,1);if(c==='J'){if(!H.f){toast('Primero calcula el promedio en la columna F.');return}H.j=Math.max(H.j,1)}if(c==='K'){if(H.f<2){toast('Primero completa los promedios de la columna F.');return}H.k=Math.max(H.k,1)}render();emit('form'+c);return}
+  if(n===exp){if(c==='F')H.f=Math.max(H.f,1);if(c==='J'){if(!H.f){toast('Primero calcula el promedio en la columna F.');return}H.j=Math.max(H.j,1)}if(c==='K'){if(H.f<2){toast('Primero completa los promedios de la columna F.');return}H.k=Math.max(H.k,1)}if(c==='L')H.l=true;render();emit('form'+c);return}
   if(n===exp.replace(/;/g,',')){toast('En esta planilla, las partes de la fórmula se separan con punto y coma (;), no con coma.');return}
   if(!n.startsWith('=')){toast('Una fórmula empieza con el signo =.');return}
   toast('Revisa la fórmula. La guía tiene un botón que la escribe por ti.');return}
- toast('En este recorrido solo escribimos en las columnas F, J y K.')}
+ toast('En este recorrido solo escribimos en las columnas F, J, K y L.')}
 function datosMenu(btn){closeMenus();const m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');m.style.cssText=`left:${btn.offsetLeft}px;top:100%`;
  m.innerHTML=`<button role="menuitem" data-x>Ordenar hoja <span class="k">›</span></button><button role="menuitem" id="mSort">Ordenar intervalo <span class="k">›</span></button><hr><button role="menuitem" id="mFilt">${H.filt?'Quitar filtro':'Crear un filtro'}</button><button role="menuitem" data-x>Vistas de filtro <span class="k">›</span></button><hr><button role="menuitem" data-x>Validación de datos</button>`;
  btn.parentNode.append(m);m.querySelector('button').focus();m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{closeMenus();toast('En este recorrido no usamos esta opción.')});
@@ -727,8 +727,8 @@ sheets:{name:'La planilla de seguimiento',start:()=>{newSheet();DRV.folder=null;
  {h:()=>`<h3>Formato condicional</h3><div class="g-note">El formato condicional pinta las celdas que cumplen una regla. Sirve para ver de un vistazo, por ejemplo, los promedios menores que 6.</div><ol><li>Haz clic en la letra F para seleccionar la columna.</li><li>Abre Formato, Formato condicional.</li><li>Cambia el intervalo a F2:F26.</li><li>Elige "Menor que" y escribe 6.</li><li>Elige el color naranja y presiona Listo.</li></ol>`,
   hl:()=>H.panel?(H.cfR.replace(/\s/g,'').toUpperCase()!=='F2:F26'?['#cfR','Escribe F2:F26','left']:H.cfC!=='lt'?['#cfC','Elige Menor que','left']:H.cfV.trim()!=='6'?['#cfV','Escribe 6','left']:H.cfCol!=='o'?['#swo','Elige naranja','left']:['#cfOk','Presiona Listo','left']):H.colF?['#sFor','Abre Formato']:['#chF','Haz clic en la letra F'],
   sub:{formato:['#mCF','Formato condicional','right']},on:'cf'},
- {h:()=>`<h3>Lee la planilla</h3><p>¿Cuántos promedios quedaron en naranja?</p><input id="nq" type="number" min="0" style="width:80px;padding:4px" aria-label="Cantidad de promedios en naranja"> <button class="g-btn" id="nqB">Revisar</button><div id="nqF" aria-live="polite"></div>`,hl:['#chF','Mira la columna F'],
-  after:()=>{$('#nqB').onclick=()=>{const v=+$('#nq').value;$('#nqF').innerHTML=v===8?`<div class="g-card ok">Exacto, 8. Son E01, E03, E05, E12, E14, E15, E22 y E25. Antes de decidir, mira también sus entregas pendientes.</div>${SEG}`:'<div class="g-card">Cuenta las celdas naranjas de la columna F. En tu cuenta, también puedes usar =CONTAR.SI(F2:F26;"<6").</div>';bindG()}}},
+ {enter:()=>{H.l1=true;H.cur=null;render()},h:()=>`<h3>¿Cuántos necesitan apoyo?</h3><p>Los colores ayudan a ver, pero para contar conviene una fórmula. En L1 escribimos "Menores que 6". En L2, cuenta cuántos promedios de la columna F son menores que 6:</p><span class="g-copy">=CONTAR.SI(F2:F26;"<6")</span>${typeBtn('L')}<div class="g-note">Es la misma función que usaste para las entregas pendientes. Ahora cuenta en toda la columna, con la condición "<6".</div>`,hl:()=>H.cur!=='L2'?['#c-L2','Haz clic en L2']:['#hIn','Escribe la fórmula y presiona Enter','bottom'],after:bindType,on:'formL'},
+ {h:()=>`<h3>Lee el resultado</h3><div class="g-card ok">Son 8: E01, E03, E05, E12, E14, E15, E22 y E25. Coinciden con las celdas naranjas.</div><p>Antes de decidir, mira también la columna J. E03 y E12 tienen entregas pendientes: su promedio dice poco todavía.</p>${SEG}`,hl:['#c-L2','Resultado','left']},
  {h:()=>`<h3>Ahora en tu copia</h3><ol><li>Abre la planilla de práctica y haz una copia: Archivo, Hacer una copia.</li><li>Repite los pasos: PROMEDIO, CONTAR.SI, ordenar, filtrar, SI y formato condicional.</li><li>Para tus datos reales, guarda la planilla en 04 Evaluación, con acceso restringido.</li></ol><p><a href="${LINK}" target="_blank" rel="noopener">Abrir la planilla de práctica</a></p>${FIN}`}]}
 };
 guideHome();setTimeout(startOnb,150);
