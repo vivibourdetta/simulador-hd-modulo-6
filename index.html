@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulador de asistente de IA para docentes - Módulo 5</title>
-<meta name="claude:search" content="Simulador guiado que imita la pantalla de un asistente de IA para que docentes practiquen sin riesgo. Tiene cuatro recorridos: conversar y repreguntar, crear y usar una habilidad, crear y revisar una actividad interactiva con Canvas, y pedidos para copiar. Incluye una guía lateral amarilla que señala cada paso.">
+<title>Simulador del Módulo 6 - IA para crear recursos y acompañar a tus estudiantes</title>
+<meta name="claude:search" content="Simulador guiado que imita la pantalla de un asistente de IA para que docentes practiquen sin riesgo. Tiene cinco recorridos: pedir y volver a pedir, guardar un pedido como habilidad, el jurado pedagógico, una actividad interactiva con Canvas y acuerdos de uso de IA para el grupo. Incluye una guía lateral amarilla que señala cada paso.">
 <style>
 :root{--bg:#fff;--side:#f0f4f9;--ink:#1f1f1f;--muted:#5f6368;--line:#dadce0;--pill:#e9eef6;--blue:#0b57d0;--guide:#fff8e1;--gline:#f2c94c;--hl:#f9ab00;--ok:#137333;--okbg:#e6f4ea;--warn:#b06000;--warnbg:#fef7e0}
 *{box-sizing:border-box}
@@ -159,9 +159,400 @@ body.onb #co{z-index:90}
 @media(max-width:1100px){.side{display:none}}
 @media(max-width:820px){.app{flex-direction:column}.guide{width:auto;border-left:0;border-top:3px solid var(--gline);max-height:45vh}.view{padding:16px 14px 150px}}
 @media (prefers-reduced-motion:reduce){.hl,#co,.spark,.bar i{animation:none}.bar i{width:100%}.msg-a>*,.msg-a li{transition:none}}
+/* ===== Identidad Ceibal (capa visual; no cambia la lógica ni los textos) ===== */
+:root{--turq:#00A096;--marino:#05428F;--tinte:#E0F4F2;--tinte2:#F3FAF9;--cline:#D9E2E5;--ctext:#1D1D1B;
+ --guide:#F3FAF9;--gline:#00A096}
+.cb-top,.banner,.guide,#obub,.dlg>div,.toast,.intro,.pick,.go,.kick{font-family:Montserrat,Verdana,"DejaVu Sans",Geneva,sans-serif}
+:focus-visible{outline-color:#05428F}
+/* Cabecera con logo */
+.cb-top{height:58px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--cline);background:#fff;color:var(--ctext)}
+.cb-top .logo-ceibal{height:30px;width:auto;flex:none;color:var(--ctext)}
+.cb-top .bt{border-left:1px solid var(--cline);padding-left:12px;font-weight:700;font-size:15px;line-height:1.25;min-width:0}
+.cb-top .bt small{display:block;font-weight:500;font-size:12px;color:#5B6166}
+/* Aviso de simulador: franja turquesa clara, como la barra de pasos de los otros simuladores */
+.banner{background:var(--tinte);color:var(--ctext);border-bottom:1px solid #BFE6E1;padding:8px 16px}
+.banner{flex-wrap:nowrap}.banner button{flex:none;white-space:nowrap}@media(max-width:700px){.banner{flex-wrap:wrap}}
+.banner b{background:var(--marino);color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;letter-spacing:.03em}
+.banner button{color:var(--marino);border:2px solid var(--marino);border-radius:999px;background:#fff;font-weight:700;padding:3px 14px}
+.banner button:hover{background:var(--marino);color:#fff}
+/* Marca del asistente simulado: destello en lugar del círculo de colores */
+.brand .dot{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234285f4'/%3E%3Cstop offset='.55' stop-color='%239b72cb'/%3E%3Cstop offset='1' stop-color='%23d96570'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M12 2c.6 4.9 3.3 8.2 10 10-6.7 1.8-9.4 5.1-10 10-.6-4.9-3.3-8.2-10-10 6.7-1.8 9.4-5.1 10-10z' fill='url(%23g)'/%3E%3C/svg%3E") center/contain no-repeat;border-radius:0}
+/* Guía: bloques planos turquesa y marino */
+.guide{background:var(--tinte2);border-left:3px solid var(--turq)}
+.g-top{background:#fff;border-bottom:1px solid var(--cline)}
+.g-top h2{font-weight:800;color:var(--ctext)}
+.g-body h3{font-weight:800;color:var(--ctext)}
+.g-prog{color:#00756D}
+.g-card,.card4{background:#fff;border:1px solid #BFE6E1;border-radius:0}
+.g-card.ok{background:#E3F4E4;border-color:#9fd3a3}
+.g-card.warn{background:#fff;border-color:#F39219}
+.g-btn{background:var(--marino);color:#fff;border-radius:999px;font-weight:700}
+.g-btn:hover{background:#04346f}
+.g-btn.alt{background:#fff;color:var(--marino);border:2px solid var(--marino)}
+.g-btn.alt:hover{background:var(--tinte)}
+.g-copy{background:#fff;border:1px dashed var(--turq);border-radius:0}
+.g-note,.opt{border-radius:0;border-color:var(--cline)}
+.part{border-radius:0}
+.bld textarea{border:1px solid var(--turq);border-radius:0}
+.bld small{color:#3D5560}
+/* Presentación inicial y botones principales */
+#obub{border-radius:0;border-top:4px solid var(--turq)}
+#obub .btnp,.go{background:var(--marino);color:#fff;border-radius:999px;font-weight:700}
+#obub .btns{border-radius:999px;font-weight:600}
+.intro{border-radius:0;background:var(--tinte2);border-left:4px solid var(--turq)}
+.pk{border-radius:0;background:#fff;border:1px solid var(--cline);border-top:3px solid var(--turq);font-family:Montserrat,Verdana,sans-serif}
+.pk:hover,.pk:focus-visible{border-color:var(--turq);background:var(--tinte2)}
+.pk em{color:#00756D}
+@media(max-width:600px){.cb-top{padding:0 10px}.cb-top .bt small{display:none}}
+.g-btn{display:inline-block;max-width:100%;text-align:center}
+.m3sim{font-size:12px;color:var(--muted);background:#f1f3f4;padding:4px 10px;margin:0 0 10px}
+.glogo b{font-family:Arial,sans-serif;font-weight:400}
+.gshome{display:flex;flex-direction:column;align-items:center;padding:70px 20px}
+.gsbar{display:flex;align-items:center;border:1px solid var(--line);border-radius:24px;padding:4px 6px 4px 16px;background:#fff;flex:1;max-width:640px}
+.gsbar.big{width:100%;margin-top:22px}.gsbar input{flex:1;border:0;font-size:15px;padding:8px 0;outline:0;background:transparent}
+.gsgo{border:0;background:none;font-size:16px;cursor:pointer;padding:6px}
+.gs{padding:0 0 30px}.gstop{display:flex;gap:18px;align-items:center;padding:14px 22px}
+.gstabs{display:flex;gap:18px;align-items:center;padding:0 22px 8px 130px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);flex-wrap:wrap}
+.gstabs span{cursor:pointer;padding:6px 0}.gstabs .on{color:var(--blue);border-bottom:3px solid var(--blue)}
+.gstool{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px}
+.gschip{background:#e8f0fe;color:#174ea6;border-radius:12px;padding:3px 10px}.gschip button{border:0;background:none;cursor:pointer}
+.gscol{padding:12px 22px 0 130px;max-width:780px}
+.gres{margin:0 0 20px}.gres .u{font-size:12px;color:#202124}.gres a{display:block;color:#1a0dab;font-size:18px;cursor:pointer;margin:2px 0}.gres a:hover{text-decoration:underline}.gres p{margin:0;font-size:13px;color:#4d5156}
+.pdf{font-size:11px;border:1px solid var(--line);padding:0 4px;color:var(--muted)}.pdf.off{opacity:.7}
+.aiov{background:#f0f4f9;border-radius:12px;padding:12px 16px;margin:0 0 18px}.aih{font-weight:600;margin-bottom:4px}.aiov p{margin:0 0 8px;font-size:14px}
+.spon{margin:0 0 20px}.sph{font-size:12px;font-weight:700}.spon a{color:#1a0dab;font-size:18px}.spon p{margin:0;font-size:13px}
+.gsno{color:var(--muted)}.gsm{min-width:240px}.gsm button small{color:var(--muted)}
+.schlogo{display:flex;align-items:center;gap:6px}.schlogo span{font-size:26px;color:#5f6368}.schlogo.sm span{font-size:18px}
+.schl{font-size:13px;margin-top:14px}.schwrap{display:flex}.schside{width:200px;padding:12px 10px 0 22px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.schside button{border:0;background:none;text-align:left;padding:5px 6px;cursor:pointer;color:#3c4043}.schside button.on{color:#d93025;font-weight:600}
+.schside label{padding:4px 0}.schside hr{border:0;border-top:1px solid var(--line);width:100%}
+.schwrap .gscol{padding-left:12px}.schn{font-size:12px;color:var(--muted)}
+.gres.sch{position:relative;padding-right:150px}.gres.sch .au{font-size:12px;color:#006621}.schf{font-size:12px;color:var(--muted);display:flex;gap:12px}
+.schpdf{position:absolute;right:0;top:2px;border:0;background:none;color:#1a0dab;font-size:12px;cursor:pointer}
+.pg{padding:16px 24px}.srcpg,.pdfpage{max-width:760px;background:#fff;border:1px solid var(--line);padding:18px 22px}.kick{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0}
+.pdfpage .au{color:var(--muted)}.srcfind{display:flex;gap:6px;margin:10px 0}.srcfind input{flex:1;border:1px solid var(--line);padding:6px}
+.tt{border-collapse:collapse;margin:6px 0}.tt td,.tt th{border:1px solid var(--line);padding:4px 12px;text-align:left}
+.tim{background:#e9f0f5;min-height:100%;padding:0 0 40px}.timtop{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:#fff}
+.timlogo{font-size:28px;font-weight:700;color:#2a6f97;letter-spacing:.02em}.timin{border:1px solid #2a6f97;background:#fff;color:#2a6f97;padding:6px 14px;border-radius:4px;cursor:pointer}
+.timq{max-width:720px;margin:60px auto 20px;background:#fff;display:flex;align-items:center;padding:6px 10px;border-radius:4px}.timq input{flex:1;border:0;font-size:15px;padding:8px;outline:0}.timq span{font-size:11px;color:var(--muted)}
+.timcol{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.timcol button{border:0;background:#2a6f97;color:#fff;padding:8px 12px;border-radius:4px;cursor:pointer}
+.timr{padding:14px 0}.timrq{padding:0 22px 10px;display:flex;gap:10px;align-items:center}.timrq input{flex:1;max-width:520px;border:1px solid var(--line);padding:6px}
+.anii{display:flex;justify-content:center;padding:40px 16px;background:#f3f3f3;min-height:100%}.aniib{background:#fff;padding:24px;width:360px;display:flex;flex-direction:column;gap:10px;border-radius:6px}
+.aniib input{border:1px solid var(--line);padding:8px}.anbtn{background:#1c6db2;color:#fff;border:0;padding:10px;cursor:pointer;font-weight:700}
+.gem{display:flex;min-height:100%;background:#fff}.gmside{width:200px;background:#f0f4f9;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px}.gmh{font-weight:600;margin-top:10px}
+.gmmain{flex:1;display:flex;flex-direction:column;padding:16px 24px;min-width:0}.gmhi{font-weight:400;font-size:32px;color:#1f1f1f;margin:40px 0 20px}
+.gmchat{flex:1}.gmu{background:#e9eef6;border-radius:16px;padding:8px 14px;margin:8px 0 8px auto;max-width:70%;width:fit-content;font-size:14px}
+.gma{font-size:14px;margin:6px 0 14px;max-width:760px}.srcname{text-decoration:underline dotted;cursor:pointer;color:#0b57d0}
+.gmplan{border:1px solid var(--line);border-radius:12px;padding:12px 16px;max-width:560px;font-size:14px;margin-bottom:12px}.gpl{margin:8px 0}.gpl small{display:block;color:var(--muted)}
+.gmb,.gmb2{border-radius:18px;padding:6px 14px;cursor:pointer;font-size:13px}.gmb{background:#0b57d0;color:#fff;border:0}.gmb2{background:#fff;border:1px solid var(--line)}
+.gmrep{border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:760px;font-size:14px;margin-bottom:12px}.gmrh{display:flex;gap:8px;align-items:center;margin-bottom:8px}.gmrh b{flex:1}
+.cit{border:1px solid var(--line);background:#f8fafd;border-radius:10px;cursor:pointer;font-size:11px;padding:0 6px}
+.gmsrc{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;display:flex;flex-direction:column;gap:4px}.gmsrc button{text-align:left;border:0;background:#f8fafd;padding:6px 8px;cursor:pointer;font-size:13px}.gmsrc .nu{margin-top:8px}.gmsrc span{font-size:12px;color:var(--muted);padding-left:8px}
+.gmbox{border:1px solid var(--line);border-radius:24px;padding:10px 14px;max-width:760px;width:100%}.gmbox textarea{width:100%;border:0;resize:none;font:inherit;font-size:15px;outline:0;height:44px}
+.gmrow{display:flex;align-items:center;gap:8px}.gmrow .sp{flex:1}.gmplus{border:0;background:none;font-size:20px;cursor:pointer}.gmsend{border:0;background:none;font-size:18px;cursor:pointer;color:#0b57d0}
+.gmchip{background:#e8f0fe;color:#0b57d0;border-radius:14px;padding:3px 10px;font-size:13px}.gmchip button{border:0;background:none;cursor:pointer;color:inherit}
+.red{display:flex;gap:16px;padding:20px;background:#f5f6f8;min-height:100%;flex-wrap:wrap;align-items:flex-start}.post{background:#fff;border:1px solid var(--line);border-radius:8px;max-width:480px;padding:12px}
+.ph{display:flex;gap:10px;align-items:center}.pav{width:38px;height:38px;border-radius:50%;border:0;background:#ff7043;color:#fff;font-weight:700;cursor:pointer}.pnm{border:0;background:none;font-weight:700;cursor:pointer;padding:0}.ph small{display:block;color:var(--muted)}
+.pimg{position:relative}.pmore{position:absolute;top:6px;right:6px;border:0;background:rgba(255,255,255,.85);border-radius:50%;width:28px;height:28px;cursor:pointer}
+.mtn{width:100%;display:block}.cap{font-size:12px;color:var(--muted);margin:4px 0}.pact{font-size:13px;color:var(--muted)}.cmt{background:#f1f3f4;border-radius:8px;padding:8px;margin-top:8px;font-size:13px}
+.prof{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;max-width:280px;font-size:14px}
+.lens{display:flex;gap:18px;padding:16px;flex-wrap:wrap}.lensl{width:280px}.lensr{flex:1;min-width:280px}.lensr .gstabs{padding-left:0}
+.lensq{display:flex;flex-direction:column;gap:6px;margin-top:10px;align-items:flex-start}
+.cmnimg{max-width:420px;margin:8px 0}.cubox{border:1px solid var(--line);background:#f8f9fa;padding:10px;margin:8px 0}.lic{background:#fff8e1;padding:6px 10px;margin:8px 0;font-weight:600}
+.srcpg .g-btn{margin:3px 0}
+@media(max-width:800px){.gscol,.gstabs{padding-left:22px}.schside{display:none}.gmside{display:none}}
+.gmopts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:760px;margin:0 0 8px;font-size:13px}.gmopts span{color:var(--muted)}.gmopts button{border:1px solid var(--line);background:#f8fafd;border-radius:14px;padding:5px 12px;cursor:pointer;text-align:left;font-size:13px}.gmopts button:hover{background:#e8f0fe}
+.gmbox textarea[readonly]{cursor:default}
+.gssug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;padding:0 22px 10px 130px;color:var(--muted)}.gshome .gssug{padding:12px 0 0;justify-content:center;max-width:640px}.gssug button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer;font-size:12px;color:#1f1f1f}
+@media(max-width:800px){.gssug{padding-left:22px}}
+#gShow{display:none!important}.dnote{background:#fff8e1;padding:4px 8px;border-left:3px solid var(--gline)}.dmcard{font-size:15px}.dmskip{margin-top:6px}
+.drx summary{cursor:pointer;color:var(--marino)}.drx[open] summary{margin-bottom:4px}
+.drx summary b{display:inline!important;margin:0}.drx summary{list-style-position:inside}
+.m4{background:#fff}.m4pane{padding:14px 22px;max-width:900px}.m4pane h2{font-size:18px;margin:6px 0 4px}
+.m4tabs{display:flex;gap:6px;padding:10px 22px 0;border-bottom:1px solid var(--line)}.m4tabs button{border:1px solid var(--line);border-bottom:0;background:#f1f3f4;border-radius:8px 8px 0 0;padding:6px 14px;cursor:pointer;font-size:13px}.m4tabs button[aria-selected=true]{background:#fff;font-weight:bold;color:#0b57d0}
+.m4sig{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.m4sig label{border:1px solid var(--line);border-radius:14px;padding:4px 10px;font-size:13px;cursor:pointer;background:#f8fafd}
+.m4list{display:flex;flex-direction:column;gap:6px;margin:8px 0}.m4msg{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;background:#fff}.m4msg>span{flex:1}.m4msg.dim{color:#444}
+.m4tag{border:0;border-radius:12px;padding:3px 10px;font-size:12px;cursor:pointer;white-space:nowrap}.m4tag.a{background:#fde7e1;color:#8a2c0d}.m4tag.b{background:#e6f4ea;color:#185a2b}b.m4tag{cursor:default}
+.m4bad{border:1px solid #d93025;color:#d93025;background:#fff;border-radius:12px;font-size:12px;padding:2px 8px;cursor:pointer}
+.m4step{display:flex;gap:8px;align-items:center;font-weight:bold;font-size:14px;margin:14px 0 6px}.m4step span{background:#0b57d0;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.m4pool{display:flex;flex-direction:column;gap:6px}.m4ex{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px dashed var(--line);border-radius:8px;padding:6px 8px;font-size:13px;background:#fafafa}.m4ex>span{display:flex;gap:4px}.m4ex button[data-rm]{border:0;background:none;cursor:pointer;color:var(--muted)}
+.m4cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.m4col{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:60px;background:#f8fafd}.m4col>b{font-size:13px}.m4col small{color:var(--muted)}.m4col .m4ex{margin-top:6px;background:#fff;border-style:solid}
+.m4warn{color:#b06000}.m4av{display:inline-flex;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#4285f4,#9b72cb);color:#fff;align-items:center;justify-content:center;font-size:12px;flex:none}
+.m4cl{border:0;background:none;text-align:left;font:inherit;padding:2px 4px;border-radius:4px;cursor:pointer}.m4cl:hover{background:#fff8e1}.m4cl.on{background:#fde7e1}
+.m4refs li{margin:6px 0}.m4dec{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.m4dec button,.m4res button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:2px 10px;font-size:12px;cursor:pointer}.m4dec button.on,.m4res button.on{background:#e6f4ea;border-color:#34a853}.m4res button.no{background:#fde7e1;border-color:#d93025}
+.m4lnk{border:0;background:none;color:#0b57d0;text-decoration:underline;cursor:pointer;font-size:13px}
+.m4cat{max-width:760px;margin:0 auto;padding:16px}.m4cath{border-bottom:2px solid #6d4c41;padding-bottom:6px;margin-bottom:10px}.m4cath small{color:var(--muted)}.m4catf{display:flex;gap:8px;margin-bottom:12px}.m4catf input{flex:1;padding:8px;border:1px solid var(--line);border-radius:6px}
+.m4rec{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}.m4rec small{display:block;color:var(--muted)}.m4rec p{margin:4px 0 0;font-size:13px}
+.m4pt{max-width:900px;margin:0 auto;padding:14px}.m4pth{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.m4cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.m4card{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;background:#fff;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.m4q{margin:0;font-style:italic}
+.m4ans{background:#f0f4f9;border-radius:8px;padding:6px 8px;display:flex;gap:6px}.m4src{background:#fff8e1;border-radius:8px;padding:6px 8px}.m4res{display:flex;flex-wrap:wrap;gap:4px}
+.m4decb{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.m4decb textarea{width:100%;min-height:50px;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px}
+.pk.off{opacity:.55;cursor:default}
+.m4row{text-align:left;font:inherit;font-size:13px;cursor:pointer;width:100%}.m4row:hover{background:#fff8e1}
+.m4mk{background:#ffe082;padding:0 2px;border-radius:3px}.m4ask{font-size:14px;background:#fff8e1;border-left:3px solid #f9ab00;padding:6px 10px;max-width:860px}
+.m4okq{font-size:12px;color:var(--muted);white-space:nowrap}.m4okq button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:1px 8px;margin-left:4px;cursor:pointer;font-size:12px}.m4why{font-size:12px;color:#5f6368;margin:-2px 0 4px 12px}.m4msg{flex-wrap:wrap}
+.m4rf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px}.m4rf input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:150px}.m4rf select{padding:5px;border:1px solid var(--line);border-radius:6px}
+.m4rl{margin:6px 0;padding-left:22px;font-size:13px}.m4rl li{margin:4px 0}.m4rl button{margin-left:6px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:11px;padding:1px 8px;cursor:pointer}
+.m4cnt{font-size:13px;background:#e8f0fe;border-radius:12px;padding:4px 10px;color:#0b57d0;font-weight:bold}
+.m4wave{font-size:12px;font-weight:bold;color:var(--muted);margin-top:6px}.m4sum{background:#e8f0fe;border-left:3px solid #0b57d0;padding:8px 12px;font-size:14px;max-width:860px}
+.m4mk.a{background:#fbd3c6}.m4mk.b{background:#cdebd6}
+.m4tabs button.m4pulse{background:#0b57d0;color:#fff;font-weight:bold;animation:m4p 1.4s ease-in-out infinite}@keyframes m4p{0%,100%{box-shadow:0 0 0 0 rgba(11,87,208,.5)}50%{box-shadow:0 0 0 6px rgba(11,87,208,0)}}
+.m4okq button.on.ok{background:#e6f4ea;border-color:#34a853;font-weight:bold}.m4okq button.on.no{background:#fde7e1;border-color:#d93025;font-weight:bold}
+.m4jk{font-size:12px;border-radius:10px;padding:1px 8px;margin-left:4px}.m4jk.ok{background:#e6f4ea;color:#185a2b}.m4jk.no{background:#fde7e1;color:#8a2c0d}
+.m4pane{padding-bottom:120px}
+.nbpg{background:#f8f9fb;min-height:100%;position:relative}.nbtop{display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:17px}.nbtop .sp{flex:1}.nblogo{color:#4285f4;font-size:22px}
+.nbav{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#0b8043;color:#fff;align-items:center;justify-content:center;font-weight:bold;font-size:14px}
+.nbhome{padding:10px 22px}.nbhh{display:flex;align-items:center;justify-content:space-between}.nbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.nbcard{background:#eef1f5;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:90px}.nbcard small{color:var(--muted)}
+.nbwrap{display:grid;grid-template-columns:1fr 1.6fr .9fr;gap:10px;padding:0 12px 120px}.nbcol{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px;min-height:420px}
+.nbsrc{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}.nbsrcv mark{background:#ffe082}.nbsrcv h3{margin:4px 0 0;font-size:15px}
+.nbchat h2{font-size:20px;margin:6px 0}.nbq{align-self:flex-end;background:#eef1f5;border-radius:14px;padding:8px 12px;max-width:85%}.nba p{margin:4px 0}.nbc{border:0;background:#e8eaed;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;margin-left:4px;display:inline-flex;align-items:center;justify-content:center}.nbc:hover{background:#c2d7fb}
+.nbbox{margin-top:auto;border:1px solid var(--line);border-radius:22px;padding:10px 14px;color:var(--muted);display:flex;justify-content:space-between}
+.nbstudio span{border:1px solid var(--line);border-radius:10px;padding:6px 8px;color:#444}
+.nbmod{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:60px;z-index:5}.nbmb{background:#fff;border-radius:16px;padding:16px 20px;min-width:420px;max-width:600px}.nbopts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.nbopts button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 12px;cursor:pointer}
+.nbdv{display:flex;flex-direction:column;gap:6px;margin:10px 0}.nbdv label{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;cursor:pointer}
+.gmnb{text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px;cursor:pointer;font-size:13px}.gmnb small{color:var(--muted);margin-left:6px}.gmnb.on{background:#e8f0fe;border-color:#0b57d0}
+.gmplus{border:0;background:none;font-size:22px;cursor:pointer;width:32px;height:32px;border-radius:50%}.gmplus:hover{background:#eef1f5}.gmbox{position:relative}
+.gmpm{position:absolute;left:8px;top:100%;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;min-width:220px;z-index:6}.gmpm button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:13px}.gmpm button:hover{background:#f1f3f4}.gmpm hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.gmsub{position:absolute;left:100%;top:60px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;min-width:180px}
+.gmchip{display:inline-block;background:#eef1f5;border-radius:10px;padding:6px 10px;font-size:13px;margin:6px 8px 0}
+.gmt{border-collapse:collapse;font-size:13px;margin:8px 0}.gmt th,.gmt td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:left}
+.gmchk{background:#fff8e1;border-left:3px solid #f9ab00;padding:8px 10px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.gmchk input{width:100px;padding:4px;border:1px solid var(--line);border-radius:6px}
+.gem{position:relative}
+.nba .m4cl{display:inline}
+
+.ptuse{display:flex;flex-direction:column;gap:6px;width:100%}.ptrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-size:13px}
+.ptn{color:var(--muted)}.ptr{border-radius:8px;padding:0 6px;font-size:11px}.ptr.ok{background:#e6f4ea;color:#185a2b}.ptr.alu,.ptr.inc{background:#fde7e1;color:#8a2c0d}.ptr.ses{background:#fff3cd;color:#7a5a00}
+.nbbox{align-items:center;gap:8px}.nbbox input{flex:1;border:0;outline:0;font:inherit;font-size:13px;background:transparent}
+.gmchk>div{flex-basis:100%}
+
+/* ===== Módulo 5: Presentaciones simuladas ===== */
+.slapp{display:flex;flex-direction:column;height:100%;min-height:520px;background:#f8f9fa;position:relative;font-family:Roboto,Arial,sans-serif}
+.sltop{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.sltop .sp{flex:1}
+.slico{width:18px;height:22px;border-radius:2px;background:#f4b400;display:inline-block}
+.sltool{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:#edf2fa;border-bottom:1px solid var(--line)}
+.sltool button,.sltool select{font:inherit;font-size:13px;background:#fff;border:1px solid #c7cdd4;border-radius:6px;padding:4px 9px;cursor:pointer}
+.sltool button:disabled,.sltool select:disabled{opacity:.45;cursor:default}
+.slsep{width:1px;height:22px;background:#c7cdd4;margin:0 4px}
+.slbody{display:flex;flex:1;min-height:0}
+.slfilm{width:150px;flex:none;overflow:auto;padding:10px 8px;display:flex;flex-direction:column;gap:10px;border-right:1px solid var(--line);background:#fff}
+.slthb{display:flex;gap:6px;align-items:flex-start;background:none;border:2px solid transparent;border-radius:6px;padding:2px;cursor:pointer;text-align:left}
+.slthb>span{font-size:11px;color:var(--muted);width:12px}
+.slthb.on{border-color:var(--blue)}
+.slmain{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;overflow:auto;min-width:0}
+.slcanvas{width:100%;max-width:640px}
+.slsl{position:relative;width:100%;aspect-ratio:16/9;border:1px solid #c7cdd4;box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden;padding:5% 6%;display:flex;flex-direction:column;gap:6%;background:#fff}
+.slsl.th{width:104px;padding:4% 6%;gap:4%;pointer-events:none}
+.slph{position:absolute;inset:0;z-index:0}
+.slph svg{width:100%;height:100%}
+.slbx{position:relative;z-index:1;border:1px dashed transparent;border-radius:3px;padding:1px 3px;cursor:pointer;line-height:1.2}
+.slsl.th .slbx{padding:0;cursor:default;line-height:1.1}
+.slbx.on{border-color:var(--blue);outline:2px solid rgba(11,87,208,.25)}
+.slbx:hover{border-color:#9aa0a6}
+.slt{font-weight:700}
+.slb ul{margin:0;padding-left:1.1em}
+.sli{width:55%;align-self:center}
+.sli svg{width:100%;display:block}
+.slsl.th .sli{width:50%}
+.slempty{border:1px dashed #9aa0a6;display:flex;gap:6px;padding:6px;background:rgba(255,255,255,.85)}
+.slempty input{flex:1;font:inherit;font-size:14px;padding:4px 6px;border:1px solid #c7cdd4;border-radius:4px;min-width:0}
+.slnotes{width:100%;max-width:640px;max-height:120px;overflow:auto;box-sizing:border-box;background:#fff;border:1px solid #c7cdd4;border-radius:6px;padding:8px 10px;font-size:13px;cursor:text;min-height:64px}
+.slnotes.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(11,87,208,.2)}
+.slnotes b{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.slpanel{width:230px;flex:none;background:#fff;border-left:1px solid var(--line);padding:10px 12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.slph2{display:flex;justify-content:space-between;align-items:center}
+.slth{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:13px;background:#f8f9fa;border:1px solid #dadce0;border-radius:6px;padding:6px 8px;cursor:pointer}
+.slth.on{border-color:var(--blue);background:#e8f0fe}
+.slsw{width:34px;height:20px;border:1px solid #c7cdd4;border-radius:3px;flex:none}
+.slan{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:13px;border-bottom:1px solid #eee;padding:4px 0}
+.slgal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slg{background:#fff;border:1px solid #dadce0;border-radius:6px;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-size:11px;text-align:left}
+.slg svg{width:100%;display:block}
+.slpanel textarea{font:inherit;font-size:13px;width:100%;box-sizing:border-box;border:1px solid #c7cdd4;border-radius:4px;padding:6px}
+.slpres{position:absolute;inset:0;z-index:30;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.slpw{position:relative;width:min(100%,760px)}
+.slpw .slsl{border:none;cursor:default}
+.slpw .slbx{cursor:default;border-color:transparent!important;outline:none!important}
+.slpb{display:flex;gap:10px;align-items:center;color:#fff}
+.slspin{position:absolute;top:8px;right:10px;background:#ffeb3b;color:#333;font-size:12px;padding:2px 8px;border-radius:10px;animation:slsp 1s linear infinite}
+@keyframes slsp{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.slspin{animation:none}}
+.slpb button{background:#fff;color:#1f1f1f;border:1px solid #ccc;border-radius:6px;padding:4px 12px;font:inherit;cursor:pointer}
+.slpb #slExit{background:#0b57d0;color:#fff;border-color:#0b57d0}
+/* ===== Módulo 5: recorridos 2 a 5 ===== */
+.m5app{display:flex;flex-direction:column;height:100%;min-height:520px;background:#f8f9fa;position:relative;font-family:Roboto,Arial,sans-serif}
+.m5top{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.m5top .sp{flex:1}
+.m5ico{width:18px;height:22px;border-radius:2px;display:inline-block;flex:none}
+.m5tool{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:#edf2fa;border-bottom:1px solid var(--line)}
+.m5tool button,.m5tool select{font:inherit;font-size:13px;background:#fff;border:1px solid #c7cdd4;border-radius:6px;padding:4px 9px;cursor:pointer}
+.m5tool button:disabled,.m5tool select:disabled{opacity:.45;cursor:default}
+.m5body{display:flex;flex:1;min-height:0}
+.m5side{width:220px;flex:none;overflow:auto;padding:10px;border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px}
+.m5main{flex:1;overflow:auto;padding:14px;min-width:0;display:flex;flex-direction:column;gap:10px;align-items:center}
+.m5right{width:250px;flex:none;overflow:auto;padding:10px 12px;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px}
+.m5h{font-size:13px;font-weight:700;margin:0;color:#1f1f1f}
+.m5small{font-size:12px;color:var(--muted);margin:0}
+.m5card{background:#fff;border:1px solid #dadce0;border-radius:8px;padding:8px 10px;font-size:13px}
+.m5btnrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.m5dlg{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.m5dlg>div{background:#fff;border-radius:10px;padding:16px 18px;width:min(440px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.m5dlg h4{margin:0;font-size:17px}
+.m5dlg label{font-size:13px}
+.m5dlg select,.m5dlg input[type=text],.m5dlg textarea{font:inherit;font-size:13px;border:1px solid #c7cdd4;border-radius:6px;padding:5px 7px;width:100%;box-sizing:border-box}
+.m5chip{display:inline-flex;align-items:center;gap:6px;background:#e8f0fe;border:1px solid #c2d5f7;border-radius:14px;padding:3px 10px;font-size:13px}
+.m5row{display:flex;align-items:center;gap:8px;font-size:13px;border-bottom:1px solid #eee;padding:6px 0}
+.m5row .sp{flex:1}
+/* grabación */
+.grsl{position:relative;width:100%;max-width:600px;aspect-ratio:16/9;background:#fff;border:1px solid #c7cdd4;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:5% 6%;box-sizing:border-box;display:flex;flex-direction:column;gap:6%;color:#1d1d1b}
+.grsl .t{font-weight:700;font-size:26px;color:#05428F}
+.grsl .b{font-size:18px}
+.grsl .im{width:50%;align-self:center}
+.grsl .im svg{width:100%;display:block}
+.grsl.th{width:104px;padding:4% 6%;gap:4%;pointer-events:none}
+.grsl.th .t{font-size:5.5px}.grsl.th .b{font-size:4px}
+.grthb{display:flex;gap:6px;align-items:flex-start;background:none;border:2px solid transparent;border-radius:6px;padding:2px;cursor:pointer}
+.grthb>span{font-size:11px;color:var(--muted);width:12px}
+.grthb.on{border-color:var(--blue)}
+.grnote{width:100%;max-width:600px;box-sizing:border-box}
+.grnote textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid #c7cdd4;border-radius:6px;padding:8px;min-height:64px}
+.grstudio{position:absolute;inset:0;z-index:35;background:#202124;color:#fff;display:flex;flex-direction:column;gap:10px;padding:14px}
+.grstudio .grrow{display:flex;gap:12px;flex:1;min-height:0}
+.grstudio .grstage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-width:0}
+.grstudio .grsl{max-width:520px}
+.grcam{position:absolute;right:8px;bottom:8px;width:74px;height:74px;border-radius:50%;background:#5f6368;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.grtele{width:230px;flex:none;background:#2d2e31;border-radius:8px;padding:10px;font-size:14px;overflow:auto}
+.grtele b{display:block;font-size:12px;color:#bdc1c6;margin-bottom:6px}
+.grbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.grbar button{font:inherit;font-size:14px;border-radius:18px;padding:6px 14px;border:1px solid #5f6368;background:#3c4043;color:#fff;cursor:pointer}
+.grbar button.go{background:#d93025;border-color:#d93025}
+.grbar button:disabled{opacity:.4;cursor:default}
+.grdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#d93025;margin-right:6px;animation:grbl 1s infinite}
+@keyframes grbl{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.grdot{animation:none}}
+.grplayer{width:100%;max-width:560px;aspect-ratio:16/9;background:#111;border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center;color:#fff}
+.grplayer .cap{position:absolute;left:8%;right:8%;bottom:8%;text-align:center;background:rgba(0,0,0,.7);padding:4px 8px;border-radius:4px;font-size:15px}
+.grsubs{width:100%;max-width:560px;display:flex;flex-direction:column;gap:6px}
+.grsubs label{display:flex;gap:8px;align-items:center;font-size:13px}
+.grsubs label span{color:var(--muted);width:38px;flex:none}
+.grsubs input{flex:1;font:inherit;font-size:14px;border:1px solid #c7cdd4;border-radius:6px;padding:5px 7px}
+/* cuaderno */
+.nbsrc{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px;border:1px solid #e0e3e7;border-radius:6px;background:#f8f9fa}
+.nbchat{width:100%;max-width:620px;display:flex;flex-direction:column;gap:10px}
+.nbq{align-self:flex-end;background:#e8f0fe;border-radius:12px;padding:8px 12px;font-size:14px;max-width:80%}
+.nba{background:#fff;border:1px solid #e0e3e7;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
+.nbcite{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9px;background:#e8eaed;border:0;font-size:11px;font-weight:700;cursor:pointer;margin:0 2px;padding:0 4px}
+.nbcite.seen{background:#c2e7ff}
+.nbpop{background:#fffbe6;border:1px solid #f3d36b;border-radius:8px;padding:8px 10px;font-size:13px}
+.nbin{width:100%;max-width:620px;display:flex;gap:6px}
+.nbin input{flex:1;font:inherit;font-size:14px;border:1px solid #c7cdd4;border-radius:20px;padding:8px 12px}
+.nbmat{width:100%;max-width:620px;background:#fff;border:1px solid #e0e3e7;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.nbline{text-align:left;font:inherit;font-size:14px;background:none;border:1px solid transparent;border-radius:6px;padding:4px 6px;cursor:pointer;line-height:1.45}
+.nbline:hover{border-color:#c7cdd4}
+.nbline.on{border-color:var(--blue);background:#e8f0fe}
+.nbline.fixed{background:#e6f4ea}
+.nbgen{display:flex;gap:6px;align-items:center}
+.nbfmt{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.nbfb{display:flex;align-items:center;gap:5px;text-align:left;font:inherit;font-size:12px;background:#f1f3f4;border:1px solid #e0e3e7;border-radius:10px;padding:6px 7px;cursor:pointer;line-height:1.2}
+.nbfb:hover,.nbfb:focus{background:#e8f0fe}
+.nbitem{display:flex;align-items:center;gap:4px;border-bottom:1px solid #eee}
+.nbirow{flex:1;display:flex;gap:6px;align-items:center;text-align:left;font:inherit;font-size:12px;background:none;border:0;padding:6px 2px;cursor:pointer;min-width:0}
+.nbit{display:flex;flex-direction:column;min-width:0}.nbit b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nbit small{color:#5f6368}
+.nbico{border:0;background:none;cursor:pointer;font-size:16px;width:28px;height:28px;border-radius:50%;flex:none}
+.nbico:hover,.nbico:focus{background:#e8eaed}
+.nbmenu{align-self:flex-end;background:#fff;border:1px solid #dadce0;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);display:flex;flex-direction:column;margin:2px 0 6px}
+.nbmenu button{background:none;border:0;text-align:left;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.nbmenu button:hover,.nbmenu button:focus{background:#f1f3f4}
+.nbplay{display:flex;align-items:center;gap:10px;background:#f1f3f4;border-radius:20px;padding:8px 14px;font-size:13px}
+.nbtx{margin:2px 0;font-size:14px;line-height:1.45}
+.nbcap{margin:4px 0;display:flex;flex-direction:column;gap:6px}.nbcap img{max-width:100%;max-height:420px;object-fit:contain;border:1px solid #e0e3e7;border-radius:8px;background:#fff;align-self:flex-start}.nbcap audio{width:100%;max-width:420px}.nbcap video{width:100%;max-height:360px;background:#000;border-radius:8px}.nbsite{width:100%;height:420px;border:1px solid #e0e3e7;border-radius:8px}.nbgu{font-size:14px;line-height:1.5;max-height:460px;overflow:auto;border:1px solid #e0e3e7;border-radius:8px;padding:10px 14px}.nbgu h4{font-size:17px;margin:4px 0}.nbgu h5{font-size:15px;margin:12px 0 4px}.nbgu p{margin:4px 0}.nbgu ul,.nbgu ol{margin:4px 0;padding-left:20px}.nbtj{width:100%;min-height:200px;border:1px solid #dadce0;border-radius:14px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;text-align:left;padding:12px 16px;font:inherit;cursor:pointer}.nbtj span{font-size:22px;line-height:1.35}.nbtj.on{background:#d3e3fd}.nbtj.on span{font-size:17px}.nbfq ul{margin:4px 0 8px;padding-left:20px}.nbfq li.ok{font-weight:600}.nbfq{border-bottom:1px solid #eee;padding:6px 0}.nbpgr{align-items:center;gap:10px;font-size:13px}.slsec{font-weight:600;margin:6px 0 2px;border:1px solid #0b57d0;border-radius:8px;padding:6px 10px}.ctxm{position:fixed;z-index:9999;background:#fff;border:1px solid #dadce0;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.22);padding:6px 0;min-width:250px;display:flex;flex-direction:column}.ctxm button{display:flex;justify-content:space-between;gap:24px;background:none;border:0;padding:6px 16px;font:inherit;font-size:13px;text-align:left;cursor:pointer}.ctxm button:hover,.ctxm button:focus{background:#f1f3f4;outline:none}.ctxm small{color:#5f6368}.ctxsep{border-top:1px solid #e0e3e7;margin:4px 0}.nbcap figcaption{font-size:12px;color:#5f6368}
+.nbfq{display:flex;flex-direction:column;gap:3px;font-size:13px}.nbfq input{font:inherit;font-size:14px;border:1px solid #c7cdd4;border-radius:6px;padding:6px 8px}
+.nbgen button{font:inherit;font-size:13px}
+.nbstu{display:flex;flex-direction:column;gap:6px}
+/* documento */
+.ddpage{width:100%;max-width:620px;background:#fff;border:1px solid #dadce0;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:28px 36px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;min-height:420px}
+.ddb{border:1px dashed transparent;border-radius:3px;padding:2px 4px;cursor:pointer;text-align:left;background:none;font:inherit;color:#1f1f1f;width:100%}
+.ddb:hover{border-color:#c7cdd4}
+.ddb.on{border-color:var(--blue);outline:2px solid rgba(11,87,208,.2)}
+.ddb.big{font-size:22px;font-weight:700;color:#0f9d58}
+.ddb.title{font-size:26px;font-weight:400}
+.ddb.h1{font-size:20px;font-weight:400}
+.ddb.h2{font-size:16px;font-weight:700;color:#434343}
+.ddb.n{font-size:14px}
+.ddb.ol{font-size:14px;padding-left:28px;position:relative}
+.ddb.ol::before{content:attr(data-num) ".";position:absolute;left:10px}
+.ddb.ul{font-size:14px;padding-left:28px;position:relative}
+.ddb.ul::before{content:"•";position:absolute;left:12px}
+.ddb pre{margin:0;font-family:"Courier New",monospace;font-size:13px;white-space:pre}
+.ddb table{border-collapse:collapse;font-size:13px;width:100%}
+.ddb th,.ddb td{border:1px solid #9aa0a6;padding:4px 6px;text-align:left}
+.ddb .im{width:55%}
+.ddb .im svg{width:100%;display:block}
+.ddlink{color:#1a73e8;text-decoration:underline}
+.ddout{font-size:13px;display:flex;flex-direction:column;gap:4px}
+.ddout .o1{padding-left:0}.ddout .o2{padding-left:12px}.ddout .o3{padding-left:24px;color:var(--muted)}
+/* aula */
+.avrow{display:flex;align-items:center;gap:10px;font-size:14px;padding:8px 10px;border-bottom:1px solid #eee;background:#fff;cursor:pointer;width:100%;border-left:0;border-right:0;border-top:0;text-align:left;font-family:inherit}
+.avrow.on{background:#e8f0fe}
+.avrow .sp{flex:1}
+.avlist{width:100%;max-width:640px;border:1px solid #dadce0;border-radius:8px;overflow:hidden;background:#fff}
+.avpage{width:100%;max-width:640px;background:#fff;border:1px solid #dadce0;border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.avbar{width:100%;max-width:640px;display:flex;align-items:center;gap:8px;background:#5b6b7f;color:#fff;border-radius:8px;padding:8px 12px;font-size:14px}
+.avbar .sp{flex:1}
+.avbar button{font:inherit;font-size:13px;border-radius:16px;padding:4px 12px;border:1px solid #fff8;background:transparent;color:#fff;cursor:pointer}
+.avbar button.on{background:#fff;color:#1f1f1f}
+.avemb{border:1px solid #dadce0;border-radius:8px;overflow:hidden}
+.avemb .grsl{max-width:none;border:0;box-shadow:none}
+.avlock{background:#fce8e6;border:1px solid #f4b6b0;border-radius:8px;padding:12px;font-size:14px}
+.avcopy{background:#f1f3f4;border-radius:8px;padding:12px;font-size:14px;display:flex;flex-direction:column;gap:8px}
+/* Recorridos de decisiones (3 y 5) */
+.g-des{background:#fff;border:1px solid #BFE6E1;border-left:4px solid var(--turq,#00A096);padding:10px 12px;margin:10px 0}
+.g-des b{display:block;margin-bottom:4px}
+.g-small{font-size:13px;color:var(--muted)}
+.g-hint{background:#fff8e1;border:1px solid #f2c94c;padding:8px 10px;margin:8px 0;font-size:14px}
+.bd{padding-top:6px}
+.bd-av{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+.bd-av .dot{width:22px;height:22px;display:inline-block;border-radius:50%;background:conic-gradient(#8ab4f8,#c58af9,#81c995,#8ab4f8)}
+.bd-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:6px 0 20px}
+.bd-card h2{font-size:20px;margin:6px 0 12px}
+.bd-meta{background:#f0f4f9;border-radius:10px;padding:8px 10px;font-size:14px}
+.jit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.jit p{margin:0 0 6px}
+.jit.done{background:#E3F4E4;border-color:#9fd3a3}
+.jdec{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.jc{border:1px solid #9aa0a6;border-radius:999px;padding:4px 12px;font-size:14px;background:#fff}
+.jc.s{font-size:13px;padding:3px 10px}
+.jc:hover{background:#f1f3f4}.jc.on{background:#05428F;border-color:#05428F;color:#fff}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;background:#fff;border:1px solid #9aa0a6;margin-right:4px}
+.t-Conservar{border-color:#137333;color:#137333}.t-Revisar{border-color:#b06000;color:#b06000}.t-Descartar{border-color:#c5221f;color:#c5221f}
+.jres{font-size:14px}
+.opt2{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.opt2:hover{background:#f8f9fa}.opt2.good{background:#E3F4E4;border-color:#9fd3a3}.opt2.bad{background:#fce8e6;border-color:#f4b6b0}
+.opt2.chk{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.acfin{background:#E0F4F2;border:1px solid #BFE6E1;padding:10px 14px;margin-top:14px}
+.acfin h3{margin:0 0 6px;font-size:16px}
+
 </style>
+<script>
+/* SCORM 1.2: avisa a la plataforma el avance. Sin plataforma (GitHub) funciona igual y no guarda nada. */
+var MIN_REC=2,DONE=new Set(),REC_A=['conv','skill','jury','canvas'],REC_B=['acue'];function recOK(){var a=0,b=0;DONE.forEach(function(k){if(REC_A.indexOf(k)>=0)a++;if(REC_B.indexOf(k)>=0)b++});return a>0&&b>0}
+var SC=(function(){function has(w){try{return !!(w&&w.API)}catch(e){return false}}function f(w){var n=0;try{while(w&&!has(w)&&w.parent&&w.parent!==w&&n<12){w=w.parent;n++}}catch(e){return null}return has(w)?w.API:null}
+var api=null,fin=false,t0=Date.now();try{api=f(window)||(window.opener?f(window.opener):null)}catch(e){api=null}
+function g(k){try{return api?String(api.LMSGetValue(k)||''):''}catch(e){return ''}}
+function s(k,v){try{if(api)api.LMSSetValue(k,String(v))}catch(e){}}
+function c(){try{if(api)api.LMSCommit('')}catch(e){}}
+function hms(ms){var t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return String(h).padStart(4,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+if(api){try{api.LMSInitialize('')}catch(e){}
+ var st=g('cmi.core.lesson_status');if(!st||st==='not attempted')s('cmi.core.lesson_status','incomplete');
+ try{var d=JSON.parse(g('cmi.suspend_data')||'{}');(d.d||[]).forEach(function(k){DONE.add(k)})}catch(e){}c()}
+function sync(){if(!api)return;s('cmi.suspend_data',JSON.stringify({d:Array.from(DONE)}));if(recOK())s('cmi.core.lesson_status','completed');c()}
+function finish(){if(!api||fin)return;fin=true;sync();s('cmi.core.session_time',hms(Date.now()-t0));s('cmi.core.exit','suspend');c();try{api.LMSFinish('')}catch(e){}}
+window.addEventListener('pagehide',finish);window.addEventListener('beforeunload',finish);
+return {done:function(k){if(!DONE.has(k)){DONE.add(k);sync()}},lms:!!api}})();
+</script>
 </head>
 <body>
+<header class="cb-top"><svg class="logo-ceibal" xmlns="http://www.w3.org/2000/svg" viewBox="105 100 590 220" role="img" aria-label="Ceibal"><path fill="currentColor" d="M301.2,263.3c-31.6,0-54.6-22.5-54.6-53.5c0-30.8,22.8-53.4,54.8-53.4c25.5,0,46,15.3,51,38.6h-20 c-4.5-13-16.7-20.8-31.1-20.8c-19.6,0-34.7,14.6-34.7,35.5c0,21.1,15.2,35.7,34.7,35.7c14.9,0,27.1-8.3,31.5-22.5h20.2 C347.8,247.5,327.3,263.3,301.2,263.3z"/><path fill="currentColor" d="M436.4,223.7c0,2.2-0.2,4.1-0.5,5.9h-56.8c0.6,10.8,9.5,18,20.7,18c7.7,0,13.8-3.1,17.2-9.4h18.3c-5,15.5-19.1,25-36.8,25 c-24.4,0-37.4-18.5-37.4-38.2c0-19.9,13.3-38.3,37.9-38.3C421.2,186.8,436.4,201.9,436.4,223.7z M418.6,217.7 c-1.1-10.3-10.5-16-19.7-16c-8.6,0-17.7,5-19.4,16H418.6z"/><path fill="currentColor" d="M458,153.4c6.1,0,10.6,4.5,10.6,10.6c0,6.3-4.5,10.8-10.6,10.8c-6.3,0-10.8-4.5-10.8-10.8C447.2,158,451.7,153.4,458,153.4z M448.9,188.3h18v73.4h-18V188.3z"/><path fill="currentColor" d="M503.2,154.1v43.5c5.2-6.4,12.8-10.8,25-10.8c20.5,0,36,15.6,36,38c0,22.2-15.6,38.5-36.6,38.5c-12.2,0-20-4.5-25-11 l-1.9,9.4h-15.5V154.1H503.2z M503.2,224.8c0,12.4,9.1,22.7,21.9,22.7c13,0,21.6-10.3,21.6-22.7c0-12.5-8.6-22.2-21.6-22.2 C512.3,202.6,503.2,212.3,503.2,224.8z"/><path fill="currentColor" d="M601.5,263.1c-13.9,0-27.2-6.9-27.2-21.8c0-17.4,14.7-23.5,30.5-23.5h20.3v-3.3c0-8.6-7.2-12.8-15.2-12.8 c-6.6,0-13.6,2.8-14.9,9.5h-17.2c2-17.2,17.2-24.7,32.9-24.7c18.3,0,32.2,9.4,32.2,28.8v26.4c0,4.1,1.9,6.4,5.8,6.4 c0.5,0,0.8,0,1.3-0.2v14.2c-2.2,0.3-4.4,0.5-6.6,0.5c-7.8,0-15.3-2.5-17.1-11.7C620.9,259.7,611.5,263.1,601.5,263.1z M606.6,229.6 c-7.2,0-13.8,2.3-13.8,9.9c0,6.9,5.9,9.5,12.7,9.5c11.4,0,19.2-7,19.6-17.2v-2.2H606.6z"/><path fill="currentColor" d="M679.4,154.1v107.7h-18V154.1H679.4z"/><path style="fill:var(--logo-hoja,#00A096)" d="M199.2,210c0-49.1,29.4-70,29.4-82.2c0-16.2-18-15.3-18-15.3c-54.4,0-94.6,44.8-94.6,97.5 c0,53.9,40.2,97.5,97.2,97.5c9.3,0,15.4-6.9,15.4-15.3C228.6,279.5,199.2,258.4,199.2,210z"/></svg><div class="bt">Simulador del Módulo 6<small>IA para crear recursos y acompañar a tus estudiantes</small></div></header>
 <div class="banner" role="note"><b>SIMULADOR</b> Espacio de práctica: no es Gemini y no usa inteligencia artificial. Muestra respuestas de ejemplo obtenidas en Gemini. No escribas datos personales.<span class="sp"></span><button id="tgGuide" aria-expanded="true">Ocultar guía</button></div>
 <div class="app">
 <nav class="side" aria-label="Menú del asistente">
@@ -258,8 +649,9 @@ function go(s){S.screen=s;render()}
 function render(){
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on',(S.screen==='skills'||S.screen==='skillform')?n.id==='navCustom':(S.screen==='home'&&n.id==='navNew')));
  if(S.screen==='home'&&!S.tour&&S.intro){view.innerHTML=`<div class="wrap"><h1 class="hello">¿Por dónde empezamos?</h1>${composer(true)}</div>`;bindComposer();setTimeout(startOnb,50)}
- else if(S.screen==='home'){view.innerHTML=S.tour?`<div class="wrap"><h1 class="hello">¿Por dónde empezamos?</h1>${composer(true)}</div>`:`<div class="wrap"><p class="kick">Simulador del Módulo 5 - Habilidades Digitales e IA para la Práctica Docente</p><h1 class="hello" style="margin:10px 0 22px">¿Qué quieres practicar?</h1><div class="pick">${PICK.map(p=>`<button class="pk" data-tour="${p[0]}"><em>${p[1]}</em><b>${p[2]}</b><span>${p[3]}</span></button>`).join('')}</div>${composer(true)}</div>`;bindComposer();view.querySelectorAll('.pk').forEach(b=>b.onclick=()=>startTour(b.dataset.tour))}
+ else if(S.screen==='home'){view.innerHTML=S.tour?`<div class="wrap"><h1 class="hello">¿Por dónde empezamos?</h1>${composer(true)}</div>`:`<div class="wrap"><p class="kick">Simulador del Módulo 6 - Habilidades Digitales e IA para la Práctica Docente</p><h1 class="hello" style="margin:10px 0 22px">¿Qué quieres practicar?</h1><div class="pick">${PICK.map(p=>`<button class="pk" data-tour="${p[0]}"><em>${p[1]}</em><b>${p[2]}</b><span>${p[3]}</span></button>`).join('')}</div>${composer(true)}</div>`;bindComposer();view.querySelectorAll('.pk').forEach(b=>b.onclick=()=>startTour(b.dataset.tour))}
  else if(S.screen==='chat'){view.innerHTML=`<div class="wrap" id="thread">${S.msgs.map(msgHTML).join('')}</div>`;composer(false);bindComposer();bindThread()}
+ else if(S.screen==='board'){comp.innerHTML='';view.innerHTML=BOARD[S.board]();if(BIND[S.board])BIND[S.board]()}
  else if(S.screen==='skills'){comp.innerHTML='';view.innerHTML=skillsHTML();bindSkills()}
  else if(S.screen==='skillform'){comp.innerHTML='';view.innerHTML=skillFormHTML();bindSkillForm()}
  runHL()}
@@ -298,7 +690,7 @@ function reveal(done){const ms=document.querySelectorAll('.msg-a');const m=ms[ms
  const nodes=[];[...m.children].forEach(c=>{if(c.matches('ol,ul'))nodes.push(...c.children);else nodes.push(c)});
  nodes.forEach(n=>n.classList.add('hid'));const d=Math.min(160,3500/nodes.length);let i=0;
  const tick=()=>{if(i>=nodes.length){done();return}nodes[i++].classList.remove('hid');setTimeout(tick,d)};tick()}
-const PICK=[['conv','Unidad 5.2','Pedir y volver a pedir','Escribir un pedido con perfil, tarea, contexto y formato, revisar la respuesta y volver a preguntar.'],['skill','Unidad 5.2','Crear y usar una habilidad','Guardar instrucciones que usas seguido y llamarlas con "/".'],['canvas','Unidad 5.4','Una actividad interactiva con Canvas','Crear una simulación, probarla, corregirla y compartirla. Al final, una sala de escape y una línea de tiempo.']];
+const PICK=[['conv','Unidad 6.2 - Recorrido 1','Pedir y volver a pedir','Escribir un pedido con perfil, tarea, contexto y formato, revisar la respuesta y volver a preguntar.'],['skill','Unidad 6.2 - Recorrido 2 (opcional)','Guarda tu pedido como habilidad','Guardar instrucciones que usas seguido y llamarlas con "/".'],['jury','Unidad 6.3 - Recorrido 3','El jurado pedagógico','Decidir qué conservar, qué revisar y qué descartar de una actividad generada con IA.'],['canvas','Unidad 6.4 - Recorrido 4 (opcional)','Una actividad interactiva con Canvas','Crear una simulación, probarla, corregirla y compartirla. Al final, una sala de escape y una línea de tiempo.'],['acue','Unidad 6.5 - Recorrido 5','Acuerdos para tu grupo','Decidir cómo se usa la IA en cada tarea, rediseñar una consigna y escribir los acuerdos para los estudiantes.']];
 function words(t){return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').match(/[a-z0-9ñ]{3,}/g)||[]}
 function sim(a,e){const A=new Set(words(a)),E=[...new Set(words(e))];return E.length?E.filter(w=>A.has(w)).length/E.length:0}
 function check(t){if(!S.tour)return 'Primero elige qué quieres practicar.';
@@ -414,7 +806,7 @@ const G3='Soy docente de [asignatura] de [grado] en Uruguay. Crea [una simulaci�
 const OPEN='<p><a class="g-btn" href="https://gemini.google.com" target="_blank" rel="noopener">Abrir Gemini en una pestaña nueva ↗</a></p>';
 const NOTE='<div class="g-card">Completa lo que está entre corchetes antes de enviarlo. La respuesta no va a ser igual a la del simulador: revísala igual. Nunca escribas nombres, fotos ni calificaciones de estudiantes.</div>';
 const TOURS={
-conv:{name:'1. Pedir y volver a pedir',steps:[
+conv:{name:'Recorrido 1. Pedir y volver a pedir',steps:[
  {h:()=>`<h3>Un primer pedido</h3><p>Empecemos como lo haría cualquiera: un pedido corto.</p>${cp('Haz una actividad sobre la célula')}<p>Después presiona <b>Enviar</b> (la flecha) o la tecla Enter.</p>`,exp:['Haz una actividad sobre la célula'],on:'genSent',hl:['#inp','Escribe aquí o usa el botón de la guía'],enter:()=>{S.msgs=[];S.tool=null;S.skill=null;go('home')}},
  {h:()=>`<h3>¿Sirve para tu clase?</h3><p>Lee la respuesta. Es correcta, pero piensa en tu grupo: ¿para qué grado es?, ¿cuánto dura?, ¿qué meta tiene?</p><div class="g-card warn"><b>Antes de usarla, revisa:</b><br>la respuesta insertó una imagen de un sitio web. ¿De dónde sale y se puede usar en clase?</div><p>La guía de Google para Gemini propone tener en cuenta cuatro aspectos. A este pedido le faltaron varios:</p>${partsHTML({perfil:false,tarea:true,contexto:false,formato:false})}<button class="g-btn" data-next>Armar un pedido con contexto</button>`,hl:['#cellImg','Lee esta imagen y su fuente']},
  {h:()=>`<h3>Arma el pedido con los cuatro aspectos</h3><p>La meta de la clase: que comparen la célula animal y la vegetal y justifiquen dos diferencias.</p><div class="bld">
@@ -423,18 +815,18 @@ conv:{name:'1. Pedir y volver a pedir',steps:[
  <label for="bC">Contexto: meta, grupo, recursos y qué evitar</label><textarea id="bC">para que mis estudiantes comparen la célula animal y la vegetal a partir de dos imágenes rotuladas y justifiquen dos diferencias. Usa un lenguaje adecuado para estudiantes de 13 años. No inventes datos ni fuentes.</textarea>
  <label for="bF">Formato: cómo quieres la respuesta</label><textarea id="bF">Incluye una pregunta inicial, dos tareas de comparación y una pregunta de cierre. Presenta la consigna en una lista numerada y agrega tres criterios de revisión.</textarea></div>
  <p>Puedes cambiar lo que quieras. Después llévalo al cuadro y envíalo.</p><button class="g-btn" id="bGo">Llevar el pedido al cuadro</button>`,exp:()=>[$('#bT')?['bP','bT','bC','bF'].map(i=>$('#'+i).value).join(' '):P1,P1],min:.5,parts:1,on:'ctxSent',after:()=>{$('#bGo').onclick=()=>{const t=['bP','bT','bC','bF'].map(i=>$('#'+i).value.trim()).join(' ');setInput(t);hl('#send','Ahora presiona Enviar')}}},
- {h:()=>`<h3>Compara las dos respuestas</h3>${partsHTML(S.lastParts||{perfil:1,tarea:1,contexto:1,formato:1})}<p>Ahora la respuesta tiene tiempos, una consigna numerada y criterios de revisión.</p><div class="g-card warn"><b>Antes de usarla, revisa:</b><br>¿la tarea 2 pide <b>justificar</b> las diferencias o solo nombrarlas?<br>¿los tiempos suman 30 minutos?</div><p>Si algo no cumple, no empieces de nuevo: <b>vuelve a preguntar</b> diciendo qué cambiar. Esa es la mayor potencialidad de la IA generativa.</p>${cp('La segunda tarea tiene que pedir que comparen y justifiquen cada diferencia con lo que observan en las imágenes. Reformúlala.')}`,exp:['La segunda tarea tiene que pedir que comparen y justifiquen cada diferencia con lo que observan en las imágenes. Reformúlala.'],min:.5,on:'repreguntaSent',hl:['text:Tarea de comparación 2','Lee esta tarea']},
+ {h:()=>`<h3>Compara las dos respuestas</h3>${partsHTML(S.lastParts||{perfil:1,tarea:1,contexto:1,formato:1})}<p>Ahora la respuesta tiene tiempos, una consigna numerada y criterios de revisión.</p><div class="g-card warn"><b>Antes de usarla, revisa:</b><br>¿la tarea 2 pide <b>justificar</b> las diferencias o solo nombrarlas?<br>¿los tiempos suman 30 minutos?</div><p>Si algo no cumple, no empieces de nuevo: <b>vuelve a preguntar</b> diciendo qué cambiar. Es una de las estrategias más útiles para ajustar la respuesta.</p>${cp('La segunda tarea tiene que pedir que comparen y justifiquen cada diferencia con lo que observan en las imágenes. Reformúlala.')}`,exp:['La segunda tarea tiene que pedir que comparen y justifiquen cada diferencia con lo que observan en las imágenes. Reformúlala.'],min:.5,on:'repreguntaSent',hl:['text:Tarea de comparación 2','Lee esta tarea']},
  {h:()=>`<h3>¿Qué cambió?</h3><p>La respuesta dice que reformuló la tarea 2. Compárala con la anterior: el cambio es pequeño, porque la versión anterior ya pedía justificar.</p><div class="g-card ok"><b>Lo que aprendiste</b><br>Antes de repreguntar, lee con atención y señala un problema concreto. Y aunque la respuesta diga que hizo un cambio, compruébalo tú.</div><p>Prueba también los íconos debajo de la respuesta: Rehacer, Copiar respuesta y Más.</p><button class="g-btn" data-next>Seguir: ahora prueba en Gemini</button>`,hl:['text:Tarea de comparación 2','Compara con la versión anterior']},
  {h:()=>`<h3>Ahora prueba en Gemini</h3><p>Arma tu propio pedido para una clase tuya. Copia este modelo, pégalo en Gemini y completa lo que está entre corchetes:</p>${cc(G1)}${NOTE}<p>Después repregunta indicando qué falta detallar o qué ajustar.</p>${OPEN}<button class="g-btn alt" data-fin>Volver a los recorridos</button>`}]},
-skill:{name:'2. Crear y usar una habilidad',steps:[
- {h:()=>`<h3>¿Qué es una habilidad?</h3><p>Una habilidad (skill, antes llamada Gem) guarda instrucciones fijas que usas seguido, por ejemplo tu asignatura, el grado y cómo quieres las respuestas. Después la llamas escribiendo <b>/</b> en el cuadro, sin volver a escribir todo.</p><div class="g-card">Si en tu cuenta todavía aparece "Gems", es la versión anterior de esta función: se crea de la misma manera y se llama con <b>@</b>.</div><p>Para crearla, entra en <b>Personalizar</b>, en el menú de la izquierda.</p><button class="g-btn" data-act="custom">Ir a Personalizar</button>`,on:'skillsView',hl:['#navCustom','Haz clic en Personalizar','right'],enter:()=>{S.msgs=[];go('home')}},
+skill:{name:'Recorrido 2. Guarda tu pedido como habilidad',steps:[
+ {h:()=>`<h3>¿Qué es una habilidad?</h3><p>Una habilidad (skill) guarda instrucciones fijas que usas seguido, por ejemplo tu asignatura, el grado y cómo quieres las respuestas. Después la llamas escribiendo <b>/</b> en el cuadro, sin volver a escribir todo.</p><div class="g-card">Las habilidades reemplazan a los Gems, que en las cuentas educativas dejan de funcionar a partir de junio de 2027. Si en tu cuenta todavía no aparece Habilidades, crea un Gem: se arma de la misma manera y se llama con <b>@</b>.</div><p>Para crearla, entra en <b>Personalizar</b>, en el menú de la izquierda.</p><button class="g-btn" data-act="custom">Ir a Personalizar</button>`,on:'skillsView',hl:['#navCustom','Haz clic en Personalizar','right'],enter:()=>{S.msgs=[];go('home')}},
  {h:()=>`<h3>Crear la habilidad</h3><p>Estás en la pestaña <b>Habilidades</b>. Abre <b>Crear</b> y elige <b>Crear manualmente</b>.</p><p>La opción "Crear con Gemini" arma la habilidad conversando, pero la manual te muestra cada campo.</p>`,on:'form',hl:['#crear','Abre Crear']},
  {h:()=>`<h3>Completa los tres campos</h3><p><b>Nombre</b>: corto, en minúsculas y con guiones.</p><button class="g-btn" data-fill="fN" data-v="${SK.n}">Completar el nombre</button><p><b>Descripción</b>: qué hace y cuándo usarla.</p><button class="g-btn" data-fill="fD" data-v="${esc(SK.d)}">Completar la descripción</button><p><b>Instrucciones</b>: lo que siempre tiene que cumplir. Fíjate que incluye perfil, contexto y formato, como un buen pedido.</p><button class="g-btn" data-fill="fI" data-v="${esc(SK.i)}">Completar las instrucciones</button><p>Después presiona <b>Crear</b>, arriba a la derecha.</p>`,on:'created',hl:['#fN','Completa estos campos']},
  {h:()=>`<h3>Úsala en una conversación</h3><p>La habilidad ya aparece como instalada. Abre una <b>Nueva conversación</b> y escribe <b>/</b> en el cuadro.</p>`,on:'skillPicked',hl:['#navNew','Abre una conversación nueva','right'],sub:{new:['#inp','Escribe / aquí']}},
  {h:()=>`<h3>Pide solo lo nuevo</h3><p>La habilidad aparece en el cuadro. Ahora escribe solo lo que cambia:</p>${cp('Una consigna para comparar fotosíntesis y respiración')}`,exp:['Una consigna para comparar fotosíntesis y respiración'],needSkill:1,on:'skillSent',hl:['#inp','Escribe aquí o usa el botón de la guía']},
  {h:()=>`<h3>Revisa antes de usar</h3><p>La respuesta respetó las instrucciones: lista numerada, tres criterios y lenguaje para 13 años.</p><div class="g-card warn"><b>Antes de usarla, revisa:</b><br>lo que está entre corchetes. No es un adorno: son tareas para ti. Completa la meta y revisa cada dato antes de usar la consigna.</div><p>Debajo aparecen sugerencias para seguir. Son opciones, no obligaciones.</p><button class="g-btn" data-next>Seguir: ahora prueba en Gemini</button>`,hl:['text:[Verificar','Lee lo que está entre corchetes']},
  {h:()=>`<h3>Ahora prueba en Gemini</h3><p>Crea una habilidad para tu asignatura. En Gemini entra en <b>Personalizar</b>, pestaña <b>Habilidades</b>, <b>Crear</b> y <b>Crear manualmente</b>. Copia cada campo:</p><p><b>Nombre</b></p>${cc(G2.n)}<p><b>Descripción</b></p>${cc(G2.d)}<p><b>Instrucciones</b></p>${cc(G2.i)}<p>Después escribe <b>/</b> en una conversación nueva y elígela.</p><div class="g-card">Si en tu cuenta aparece "Gems": entra en el Gestor de Gems, elige "Nuevo Gem", pega lo mismo en las instrucciones y llámalo con <b>@</b>.</div>${NOTE}${OPEN}<button class="g-btn alt" data-fin>Volver a los recorridos</button>`}]},
-canvas:{name:'3. Crear una actividad interactiva con Canvas',steps:[
+canvas:{name:'Recorrido 4. Una actividad interactiva con Canvas',steps:[
  {h:()=>`<h3>Activa Canvas</h3><p>Canvas crea pequeñas aplicaciones que se usan en el navegador: simulaciones, juegos, líneas de tiempo.</p><p>Presiona el botón <b>＋</b> del cuadro y elige <b>Canvas</b>.</p>`,on:'canvasOn',hl:['#plus','Abre este menú'],enter:()=>{S.msgs=[];S.tool=null;S.canvasV=0;S.canvasMode='prev';go('home')}},
  {h:()=>`<h3>Un pedido completo</h3><p>Fíjate que el cuadro ahora dice "Vamos a escribir o crear juntos" y muestra la etiqueta Canvas. Este pedido tiene perfil, tarea, contexto y formato:</p>${cp(PC)}`,exp:[PC],min:.5,on:'canvas1',hl:['#inp','Escribe aquí o usa el botón de la guía']},
  {h:()=>`<h3>Pruébala como estudiante</h3><p>La actividad aparece en el panel de Canvas. Mueve los controles, mira los indicadores y lee las preguntas. Puedes usar <b>⤢</b> para verla en pantalla completa.</p><p><b>Antes de usarla, revisa:</b> ¿qué tendrías que corregir antes de dársela a tu grupo?</p>
@@ -449,10 +841,80 @@ canvas:{name:'3. Crear una actividad interactiva con Canvas',steps:[
  {h:()=>`<h3>Una línea de tiempo</h3><p>Ahora una línea de tiempo de Historia, en otra conversación nueva con Canvas:</p>${cp(PL)}`,exp:[PL],min:.5,on:'canvaslin',hl:['#inp','Escribe aquí o usa el botón de la guía'],enter:()=>{S.msgs=[];S.tool='canvas';S.canvasV=0;S.canvasMode='prev';go('home')}},
  {h:()=>`<h3>Pruébala como estudiante</h3><p>Ordena los hechos con ▲ y ▼ y presiona <b>Comprobar el orden</b>. Prueba primero con un orden incorrecto.</p><div class="g-card warn">Cuando el orden es correcto aparecen los años. Las fechas que genera la IA se verifican con una fuente confiable antes de usar la actividad.</div><p><b>Antes de usarla, revisa:</b> ¿los hechos y los años coinciden con tu fuente? ¿La pregunta final apunta a la meta de tu clase?</p><button class="g-btn" data-next>Seguir: ahora prueba en Gemini</button>`,hl:['#cvf','Prueba la línea de tiempo aquí','in']},
  {h:()=>`<h3>Ahora prueba en Gemini</h3><p>Crea una actividad interactiva para tu clase. En Gemini presiona <b>＋</b>, elige <b>Canvas</b> y pega este modelo:</p>${cc(G3)}${NOTE}<p>Prueba la actividad completa como estudiante. Si algo no funciona, avísale qué pasa y pídele que revise el código.</p>${OPEN}<button class="g-btn alt" data-fin>Volver a los recorridos</button>`}]}};
+/* ===== Recorridos 3 y 5 (decisiones) ===== */
+const BOARD={},BIND={};
+function board(k){S.board=k;go('board')}
+function jumpTo(n){S.step=n;showStep()}
+const CRIT=['Meta de aprendizaje','Exactitud','Tiempo','Accesibilidad','Evidencia'];
+const JI=[
+ {t:'Decoren una portada con emojis.',d:'Descartar',c:['Meta de aprendizaje','Tiempo'],f:'Lleva tiempo y no aporta a la comparación de gráficos.'},
+ {t:'Copien la definición de cinco tipos de gráficos.',d:'Descartar',c:['Meta de aprendizaje'],f:'Pide memorizar, no comparar ni justificar.'},
+ {t:'Busquen en internet datos actuales sobre cómo viajan los estudiantes, sin indicar fuentes.',d:'Revisar',c:['Exactitud'],f:'Los datos sin fuente no se pueden verificar. Conviene dar datos ficticios identificados como tales o una fuente verificada.'},
+ {t:'Comparen dos gráficos de barras sobre cómo llegan los estudiantes al liceo.',d:'Conservar',c:['Meta de aprendizaje'],f:'Es la parte que responde a la meta de la clase.'},
+ {t:'Armen una infografía y expónganla al grupo.',d:'Revisar',c:['Tiempo','Meta de aprendizaje'],f:'Puede servir si se acota, pero como está no pide comparar los gráficos y lleva más tiempo del previsto.'},
+ {t:'Para cerrar: ¿te gustó la actividad?',d:'Revisar',c:['Evidencia'],f:'No muestra qué aprendieron. Se puede cambiar por una conclusión escrita con dos datos de los gráficos.'}];
+const JX=[
+ {t:'Copien diez palabras del vocabulario de la rutina diaria.',d:'Descartar',c:'Meta de aprendizaje',f:'La meta es escribir oraciones en presente simple. Copiar palabras no lo pide.'},
+ {t:'Escriban cinco oraciones sobre su rutina con el presente simple.',d:'Conservar',c:'Meta de aprendizaje',f:'Es exactamente lo que la clase quiere lograr.'}];
+function jOk(i){const a=S.J.a[i]||{};return a.d===JI[i].d&&JI[i].c.includes(a.c)}
+function chatTop(u){return `<div class="msg-u"><div>${esc(u)}</div></div><div class="bd-av"><span class="dot" aria-hidden="true"></span><span class="g-small">Respuesta de ejemplo preparada para el simulador</span></div>`}
+BOARD.juryEx=()=>`<div class="wrap bd">${chatTop('Haz una actividad sobre la rutina diaria para Inglés de 7º.')}<div class="bd-card"><p class="bd-meta"><b>Meta de la clase:</b> escribir oraciones sobre la rutina diaria con el presente simple.</p><h2>"Daily routine"</h2>${JX.map((x,i)=>`<div class="jit done"><p><b>${i+1}.</b> ${esc(x.t)}</p><p class="jres"><span class="tag t-${x.d}">${x.d}</span> <span class="tag">${x.c}</span> ${esc(x.f)}</p></div>`).join('')}</div></div>`;
+BOARD.jury=()=>`<div class="wrap bd">${chatTop('Haz una actividad sobre gráficos estadísticos para 8º.')}<div class="bd-card"><p class="bd-meta"><b>Meta de la clase:</b> comparar dos gráficos y justificar dos conclusiones con datos. <b>Tiempo:</b> 25 minutos.</p><h2>"Festival de las estadísticas" 🎉📊</h2>${JI.map((x,i)=>{const a=S.J.a[i]||{},ok=jOk(i);return `<div class="jit${ok?' done':''}" id="ji${i}"><p><b>${i+1}.</b> ${esc(x.t)}</p>${ok?`<p class="jres"><span class="tag t-${x.d}">${x.d}</span> <span class="tag">${a.c}</span> ${esc(x.f)}</p>`:`<div class="jdec" role="group" aria-label="Decisión para el paso ${i+1}">${['Conservar','Revisar','Descartar'].map(d=>`<button class="jc${a.d===d?' on':''}" data-ji="${i}" data-d="${d}">${d}</button>`).join('')}</div><div class="jdec" role="group" aria-label="Pregunta del jurado para el paso ${i+1}"><span class="g-small">¿Por qué?</span>${CRIT.map(c=>`<button class="jc s${a.c===c?' on':''}" data-ji="${i}" data-c="${c}">${c}</button>`).join('')}</div>`}</div>`}).join('')}</div></div>`;
+BIND.jury=()=>{view.querySelectorAll('[data-ji]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ji;S.J.a[i]=S.J.a[i]||{};if(b.dataset.d)S.J.a[i].d=b.dataset.d;if(b.dataset.c)S.J.a[i].c=b.dataset.c;const a=S.J.a[i],x=JI[i];let t,k;
+ if(a.d&&a.d!==x.d)t=`Paso ${i+1}: revisa la decisión. ${x.d==='Conservar'?'¿Esta parte pide lo que la clase quiere lograr?':x.d==='Descartar'?'¿Esta parte ayuda a comparar los gráficos? Si no aporta a la meta, no vale la pena ajustarla.':'¿Sirve, pero hay que ajustarla o comprobarla antes de usarla?'}`;
+ else if(a.d&&a.c&&!x.c.includes(a.c))t=`Paso ${i+1}: la decisión es correcta. ¿Qué pregunta del jurado la explica mejor?`;
+ else if(a.d&&a.c){t=`Paso ${i+1}: ${a.d}. ${x.f}`;k='ok'}
+ else t=a.d?'Ahora elige la pregunta del jurado que justifica tu decisión.':'Elige también una decisión.';
+ render();fb(t,k);jProg()})};
+function jProg(){const n=JI.filter((x,i)=>jOk(i)).length,p=$('#jp');if(n)hl();if(p)p.textContent=`${n} de 6 pasos revisados`;if(n===6){fb('¡Listo! Revisaste los seis pasos con una razón para cada decisión.','ok');const b=$('#jNext');if(b)b.hidden=false}}
+function fbBox(){return '<div class="g-card" id="fbBox" aria-live="polite">Elige una decisión y una razón para cada paso.</div>'}
+TOURS.jury={name:'Recorrido 3. El jurado pedagógico',steps:[
+ {h:()=>`<h3>La situación</h3><p>Un docente de Matemática de 8º quiere que sus estudiantes comparen dos gráficos y justifiquen dos conclusiones con datos, en 25 minutos. Pidió a Gemini una actividad y recibió el "Festival de las estadísticas".</p><div class="g-des"><b>Tu desafío</b>Revisa la actividad como un jurado: decide qué conservar, qué revisar y qué descartar, y elige la pregunta del jurado que justifica cada decisión.</div><p class="g-small">Primero puedes mirar un ejemplo guiado con otro tema. Si ya sabes hacerlo, ve directo al desafío.</p><p><button class="g-btn" data-next>Ver el ejemplo guiado</button> <button class="g-btn alt" id="jGo">Ir al desafío</button></p>`,enter:()=>{S.J={a:{}};board('jury')},after:()=>{$('#jGo').onclick=()=>jumpTo(2)}},
+ {h:()=>`<h3>Ejemplo guiado</h3><p>Una docente de Inglés de 7º recibió esta actividad. La meta: escribir oraciones sobre la rutina con el presente simple.</p><div class="g-note"><b>Conservar</b> lo que pide la meta.</div><div class="g-note"><b>Revisar</b> lo que sirve, pero hay que ajustar o comprobar.</div><div class="g-note"><b>Descartar</b> lo que no aporta a la meta.</div><p>Mira cómo quedó cada decisión, con su razón. Escribir la razón con palabras hace visible el criterio.</p><p><button class="g-btn" data-next>Ir al desafío</button></p>`,enter:()=>board('juryEx')},
+ {h:()=>`<h3>Revisa el "Festival de las estadísticas"</h3><p>Para cada paso, elige <b>Conservar</b>, <b>Revisar</b> o <b>Descartar</b>, y la pregunta del jurado que lo justifica: meta de aprendizaje, exactitud, tiempo, accesibilidad o evidencia.</p><p class="g-prog" id="jp">0 de 6 pasos revisados</p>${fbBox()}<p><button class="g-btn alt" id="gHint">Necesito una pista</button></p><div class="g-hint" id="hintBox" hidden></div><p><button class="g-btn" id="jNext" hidden data-next>Ver la revisión del docente</button></p>`,enter:()=>board('jury'),after:()=>{jProg();$('#gHint').onclick=()=>fb('Empieza por la meta: comparar dos gráficos y justificar con datos. Solo un paso la cumple tal como está. Lo que lleva tiempo sin aportar a esa meta se descarta.','hint')},hl:['#ji0','Empieza por el primer paso','right']},
+ {h:()=>`<h3>La revisión del docente</h3><p>El docente se quedó con la comparación de los gráficos y armó una versión revisada:</p><div class="g-note"><b>Meta:</b> la actividad se concentra en los dos gráficos y en dos conclusiones.</div><div class="g-note"><b>Exactitud:</b> datos ficticios identificados como tales.</div><div class="g-note"><b>Tiempo:</b> un cuadro de comparación y dos conclusiones entran en 25 minutos.</div><div class="g-note"><b>Accesibilidad:</b> rótulos con los valores y buen contraste, sin depender solo del color.</div><div class="g-note"><b>Evidencia:</b> el cierre pide una conclusión justificada con datos.</div><div class="g-card ok"><b>Lo que aprendiste</b><br>Que algo se vea atractivo no quiere decir que ayude a aprender. Cada decisión tiene una razón vinculada con la meta.</div><button class="g-btn" data-next>Seguir: ahora prueba en Gemini</button>`},
+ {h:()=>`<h3>Ahora prueba en Gemini</h3><p>Pide a Gemini una actividad sobre un tema de tu asignatura y revísala con las cinco preguntas del jurado. Puedes empezar con este pedido:</p>${cc('Soy docente de [asignatura] de [grado] en Uruguay. Prepara una actividad de [tiempo] minutos para que mis estudiantes [meta]. Usa un lenguaje para estudiantes de [edad] años y no inventes datos ni fuentes.')}${NOTE}<p>Para cada parte de la respuesta, anota si la conservas, la revisas o la descartas, y por qué.</p>${OPEN}<button class="g-btn alt" data-fin>Volver a los recorridos</button>`}]};
+
+/* Recorrido 5 */
+const AT=[
+ {t:'Comparar dos interpretaciones sobre el inicio de la Primera Guerra Mundial a partir de dos fuentes.',o:'No se usa',f:'Es la tarea central: si la comparación la hace la IA, se pierde lo que se quería enseñar.'},
+ {t:'Al inicio, generar ideas para preguntas de investigación sobre la guerra.',o:'Con condiciones',f:'Ayuda a empezar, siempre que elijan sus preguntas y declaren qué tomaron.'},
+ {t:'Revisar una respuesta que explica la guerra solo por el atentado de Sarajevo y corregirla con las fuentes de la clase.',o:'Con una respuesta preparada',f:'No hace falta que tengan cuenta: el docente prepara la respuesta y el grupo la contrasta con las fuentes.'},
+ {t:'Mejorar la redacción del informe final.',o:'Con condiciones',f:'Puede ayudar, si las ideas son propias y declaran qué cambiaron con IA.'}];
+const AO=['Con condiciones','Con una respuesta preparada','No se usa'];
+const CN=[
+ {t:'"Comparen las dos interpretaciones y entreguen un texto de una carilla."',ok:0,f:'Un asistente la resuelve en segundos y no queda nada del proceso.'},
+ {t:'"En clase, marquen en cada fuente la frase que explica la causa de la guerra. Después escriban un borrador que compare las dos interpretaciones y cuenten al grupo, en dos minutos, con cuál coinciden y por qué."',ok:1,f:'Pide el proceso (marcar las frases y el borrador), se apoya en las fuentes de la clase y suma una instancia oral.'},
+ {t:'"Comparen las dos interpretaciones. Está prohibido usar IA."',ok:0,f:'Prohibir no cambia la consigna: se sigue pudiendo resolver copiando, y deja afuera usos valiosos.'}];
+const AC=[
+ {t:'Pueden usar Gemini para buscar ideas al inicio y para mejorar la redacción del informe.',ok:1},
+ {t:'Si usan IA, lo dicen en el trabajo: qué le pidieron y qué cambiaron.',ok:1},
+ {t:'No escriben nombres, fotos ni datos personales de nadie.',ok:1},
+ {t:'Quien no usa una herramienta de IA puede hacer todo el trabajo sin ella.',ok:1},
+ {t:'Si usan IA, el trabajo vale menos.',ok:0,f:'Castigar el uso lleva a ocultarlo. Lo que se busca es que lo declaren.'},
+ {t:'Pueden pegar las fuentes con los nombres de sus compañeros para que la IA corrija mejor.',ok:0,f:'Los nombres son datos personales: no se ingresan.'},
+ {t:'La comparación de las fuentes la puede hacer la IA si se entrega a tiempo.',ok:0,f:'La comparación es la tarea central: la hacen ellos.'}];
+BOARD.acueEx=()=>`<div class="wrap bd"><div class="bd-card"><h2>Tareas de la secuencia (Inglés, 7º)</h2><div class="jit done"><p>Escribir un correo en inglés a un estudiante de otro país.</p><p class="jres"><span class="tag t-Conservar">Con condiciones</span> Pueden pedir vocabulario o revisar la gramática, pero escriben ellos el correo y declaran qué usaron. Quien no usa IA trabaja con el diccionario de la clase.</p></div></div></div>`;
+BOARD.acueA=()=>`<div class="wrap bd"><div class="bd-card"><h2>Tareas de la secuencia (Historia, 9º)</h2><p class="bd-meta"><b>Meta:</b> comparar interpretaciones sobre el inicio de la Primera Guerra Mundial y justificar con las fuentes.</p>${AT.map((x,i)=>{const v=S.A.t[i],ok=v===x.o;return `<div class="jit${ok?' done':''}" id="at${i}"><p><b>${i+1}.</b> ${esc(x.t)}</p>${ok?`<p class="jres"><span class="tag t-Conservar">${x.o}</span> ${esc(x.f)}</p>`:`<div class="jdec" role="group" aria-label="Cómo se usa la IA en la tarea ${i+1}">${AO.map(o=>`<button class="jc${v===o?' on':''}" data-at="${i}" data-o="${o}">${o}</button>`).join('')}</div>`}</div>`}).join('')}</div></div>`;
+BIND.acueA=()=>view.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const i=+b.dataset.at,x=AT[i];S.A.t[i]=b.dataset.o;render();hl();if(b.dataset.o===x.o)fb(`Tarea ${i+1}: ${x.o}. ${x.f}`,'ok');else fb(`Tarea ${i+1}: piensa en la meta. ${i===0?'¿Es la tarea central de la secuencia?':i===2?'¿Hace falta que tengan una cuenta para contrastar una respuesta?':'¿La IA ayuda a empezar o a mejorar, sin hacer el trabajo central?'}`);const n=AT.filter((x,k)=>S.A.t[k]===x.o).length,p=$('#ap');if(p)p.textContent=`${n} de 4 tareas decididas`;if(n===4){fb('¡Bien! Cada decisión parte de la meta de la tarea.','ok');$('#aNext').hidden=false}});
+BOARD.acueB=()=>`<div class="wrap bd"><div class="bd-card"><h2>Rediseña la consigna de la tarea 1</h2><p class="bd-meta">Elige la consigna que hace visible el proceso.</p>${CN.map((x,i)=>`<button class="opt2${S.A.c===i?(x.ok?' good':' bad'):''}" data-cn="${i}">${esc(x.t)}</button>`).join('')}</div></div>`;
+BIND.acueB=()=>view.querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cn,x=CN[i];S.A.c=i;render();fb(x.f,x.ok?'ok':'');if(x.ok)$('#aNext').hidden=false});
+BOARD.acueC=()=>`<div class="wrap bd"><div class="bd-card"><h2>Acuerdos de uso de IA (borrador)</h2><p class="bd-meta">Marca las frases que van en los acuerdos para los estudiantes.</p>${AC.map((x,i)=>`<label class="opt2 chk${S.A.k[i]?(x.ok?' good':' bad'):''}"><input type="checkbox" data-ac="${i}"${S.A.k[i]?' checked':''}> ${esc(x.t)}</label>`).join('')}${acDone()?`<div class="acfin"><h3>Así quedan los acuerdos para el grupo</h3><p>En esta secuencia pueden usar Gemini para buscar ideas al inicio y para mejorar la redacción del informe. Si lo usan, lo dicen en el trabajo: qué le pidieron y qué cambiaron. No escriben nombres, fotos ni datos personales de nadie. La comparación de las fuentes la hacen ustedes. Quien no usa una herramienta de IA puede hacer todo el trabajo sin ella.</p></div>`:''}</div></div>`;
+function acDone(){return AC.every((x,i)=>!!S.A.k[i]===!!x.ok)}
+BIND.acueC=()=>view.querySelectorAll('[data-ac]').forEach(b=>b.onchange=()=>{const i=+b.dataset.ac,x=AC[i];S.A.k[i]=b.checked;render();if(b.checked&&!x.ok)fb(x.f);else if(acDone()){fb('¡Listo! Los acuerdos dicen qué pueden hacer, cómo declaran el uso, qué datos no se ingresan y qué hace quien no usa una herramienta.','ok');$('#aNext').hidden=false}else fb(`Van ${AC.filter((y,k)=>y.ok&&S.A.k[k]).length} de 4 frases que sí van.`)});
+TOURS.acue={name:'Recorrido 5. Acuerdos para tu grupo',steps:[
+ {h:()=>`<h3>La situación</h3><p>Un docente de Historia de 9º encontró tres trabajos casi iguales, con la misma frase final. En lugar de prohibir la IA o ignorarla, decide diseñar la secuencia teniéndola en cuenta.</p><div class="g-des"><b>Tu desafío</b>Decide cómo se usa la IA en cada tarea de su secuencia, rediseña la consigna central para que muestre el proceso y arma los acuerdos para que los lean sus estudiantes.</div><p class="g-small">Primero puedes mirar un ejemplo guiado con otro tema. Si ya sabes hacerlo, ve directo al desafío.</p><p><button class="g-btn" data-next>Ver el ejemplo guiado</button> <button class="g-btn alt" id="aGo">Ir al desafío</button></p>`,enter:()=>{S.A={t:{},c:null,k:{}};board('acueA')},after:()=>{$('#aGo').onclick=()=>jumpTo(2)}},
+ {h:()=>`<h3>Ejemplo guiado</h3><p>Para cada tarea hay tres caminos:</p><div class="g-note"><b>Con condiciones:</b> la IA ayuda a empezar o a mejorar, y el uso se declara.</div><div class="g-note"><b>Con una respuesta preparada:</b> el docente prepara la respuesta y el grupo la analiza. No hace falta que tengan cuenta.</div><div class="g-note"><b>No se usa:</b> cuando la tarea es justo lo que tienen que aprender.</div><p>Mira cómo lo decidió una docente de Inglés de 7º.</p><p><button class="g-btn" data-next>Ir al desafío</button></p>`,enter:()=>board('acueEx')},
+ {h:()=>`<h3>1. Cómo se usa la IA en cada tarea</h3><p>Elige un camino para cada una de las cuatro tareas.</p><p class="g-prog" id="ap">0 de 4 tareas decididas</p>${fbBox()}<p><button class="g-btn" id="aNext" hidden data-next>Seguir: la consigna</button></p>`,enter:()=>board('acueA'),hl:['#at0','Empieza por la primera tarea','right']},
+ {h:()=>`<h3>2. Una consigna que muestre el proceso</h3><p>La tarea 1 es la central y se hace sin IA. Pero la consigna original se resuelve copiando y pegando. Elige la versión que hace visible el proceso.</p><div class="g-card">Los detectores de textos generados con IA no son confiables (Weber-Wulff y otros, 2023). Rediseñar la consigna funciona mejor que sospechar de cada trabajo.</div>${fbBox()}<p><button class="g-btn" id="aNext" hidden data-next>Seguir: los acuerdos</button></p>`,enter:()=>board('acueB')},
+ {h:()=>`<h3>3. Los acuerdos para el grupo</h3><p>Marca las frases que van en los acuerdos. Tienen que estar escritos para que los lean los estudiantes.</p>${fbBox()}<p><button class="g-btn" id="aNext" hidden data-next>Seguir: ahora en tu secuencia</button></p>`,enter:()=>board('acueC')},
+ {h:()=>`<h3>Ahora en tu secuencia</h3><p>En Mi secuencia didáctica, parte 5, escribe tus acuerdos. Puedes partir de este modelo:</p>${cc('En esta secuencia pueden usar [herramienta] para [para qué]. Si la usan, lo dicen en el trabajo: qué le pidieron y qué cambiaron. No escriben nombres, fotos ni datos personales de nadie. [La tarea central] la hacen ustedes. Quien no usa una herramienta de IA puede [alternativa].')}<div class="g-card ok"><b>Lo que aprendiste</b><br>La decisión sale de la meta de cada tarea. Los acuerdos dicen qué se puede hacer, cómo se declara, qué datos no se ingresan y qué hace quien no usa la herramienta.</div><button class="g-btn alt" data-fin>Volver a los recorridos</button>`}]};
+function fb(t,k){if(k==='hint'){const h=$('#hintBox');if(h){h.hidden=false;h.innerHTML='<b>Pista. </b>'+t}return}const b=$('#fbBox');if(!b)return;b.className='g-card'+(k==='ok'?' ok':' warn');b.innerHTML=t}
+
 function partsHTML(p){const L={perfil:'Perfil',tarea:'Tarea',contexto:'Contexto',formato:'Formato'},D={perfil:'quién hace el pedido',tarea:'qué resultado necesitas',contexto:'meta, grupo, recursos y qué evitar',formato:'cómo quieres la respuesta'};return `<div class="parts">${Object.keys(L).map(k=>`<div class="part ${p[k]?'y':'n'}"><b>${p[k]?'✓':'✗'} ${L[k]}</b><span>${D[k]}${p[k]?'':' (falta)'}</span></div>`).join('')}</div>`}
-function guideHome(){S.tour=null;S.msgs=[];S.tool=null;S.skill=null;hl();go('home');gBody.innerHTML=`<p class="g-prog">Simulador del Módulo 5</p><h3>Cómo funciona</h3><p>Esta pantalla imita la de Gemini. Elige en el centro qué quieres practicar.</p><div class="g-note">La guía te indica cada paso.</div><div class="g-note">Una flecha amarilla señala dónde hacer clic o qué leer.</div><div class="g-note">Usa los pedidos de la guía: las respuestas están guardadas y no se generan con IA.</div><p style="font-size:13px">Las respuestas de ejemplo se obtuvieron en Gemini en diciembre de 2026 y se adaptaron al simulador. La sala de escape y la línea de tiempo se prepararon para el simulador.</p><button class="g-btn alt" id="gOnb">Ver la presentación</button>`;$('#gOnb').onclick=()=>{S.intro=true;render()}}
+function guideHome(){S.tour=null;S.msgs=[];S.tool=null;S.skill=null;hl();go('home');gBody.innerHTML=`<p class="g-prog">Simulador del Módulo 6</p><h3>Cómo funciona</h3><p>Esta pantalla imita la de Gemini. Elige en el centro qué quieres practicar.</p><div class="g-note">La guía te indica cada paso.</div><div class="g-note">Una flecha amarilla señala dónde hacer clic o qué leer.</div><div class="g-note">Usa los pedidos de la guía: las respuestas están guardadas y no se generan con IA.</div><p style="font-size:13px">Las respuestas de ejemplo se obtuvieron en Gemini en diciembre de 2026 y se adaptaron al simulador. La sala de escape y la línea de tiempo se prepararon para el simulador.</p><div class="g-card${recOK()?' ok':''}">Recorridos hechos: ${DONE.size} de 5. ${recOK()?'¡Completaste el simulador! Si quieres, sigue con los demás.':'Para completar el simulador, haz al menos uno de los recorridos 1 a 4 y el recorrido 5.'}</div><button class="g-btn alt" id="gOnb">Ver la presentación</button>`;$('#gOnb').onclick=()=>{S.intro=true;render()}}
 function startTour(k){S.tour=k;S.step=0;S.msgs=[];go('home');showStep()}
-function showStep(){const st=TOURS[S.tour].steps[S.step];if(st.enter)st.enter();
+function showStep(){const T=TOURS[S.tour],st=T.steps[S.step];if(S.step===T.steps.length-1)SC.done(S.tour);if(st.enter)st.enter();
  gBody.innerHTML=`<p class="g-prog">${TOURS[S.tour].name} - paso ${S.step+1} de ${TOURS[S.tour].steps.length}</p>`+st.h();bindG();if(st.after)st.after();runHL();gBody.scrollTop=0;gBody.querySelector('h3')?.focus?.()}
 function runHL(){if(!S.tour){hl();return}const st=TOURS[S.tour].steps[S.step];hl(...((st&&st.hl)||[]))}
 function bindG(){gBody.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{if(!$('#inp')){go('home')}setInput(b.dataset.put);hl('#send','Ahora presiona Enviar')});

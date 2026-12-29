@@ -1,6 +1,6 @@
-# Simulador HD - Módulo 5
+# Simulador del Módulo 6
 
-Simulador de práctica del Módulo 5 del MOOC "Habilidades Digitales e IA para la Práctica Docente". Reproduce la distribución de pantalla de un asistente de IA para que los docentes practiquen en un entorno seguro antes de usar la herramienta real con su cuenta institucional.
+Simulador de práctica del Módulo 6 (IA para crear recursos y acompañar a tus estudiantes) del MOOC "Habilidades Digitales e IA para la Práctica Docente". Reproduce la distribución de pantalla de un asistente de IA para que los docentes practiquen en un entorno seguro antes de usar la herramienta real con su cuenta institucional.
 
 - No usa inteligencia artificial ni envía datos a ningún servidor.
 - Las respuestas son ejemplos reales guardados para practicar.
