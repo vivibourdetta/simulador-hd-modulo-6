@@ -532,6 +532,8 @@ body.onb #co{z-index:90}
 .acfin{background:#E0F4F2;border:1px solid #BFE6E1;padding:10px 14px;margin-top:14px}
 .acfin h3{margin:0 0 6px;font-size:16px}
 
+
+.pk.hecho{position:relative}.pk.hecho em{display:block;padding-right:70px}.pk.hecho::after{content:"✓ Hecho";position:absolute;top:8px;right:10px;background:#e6f4ea;color:#137333;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px}
 </style>
 <script>
 /* SCORM 1.2: avisa a la plataforma el avance. Sin plataforma (GitHub) funciona igual y no guarda nada. */
@@ -649,7 +651,7 @@ function go(s){S.screen=s;render()}
 function render(){
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on',(S.screen==='skills'||S.screen==='skillform')?n.id==='navCustom':(S.screen==='home'&&n.id==='navNew')));
  if(S.screen==='home'&&!S.tour&&S.intro){view.innerHTML=`<div class="wrap"><h1 class="hello">¿Por dónde empezamos?</h1>${composer(true)}</div>`;bindComposer();setTimeout(startOnb,50)}
- else if(S.screen==='home'){view.innerHTML=S.tour?`<div class="wrap"><h1 class="hello">¿Por dónde empezamos?</h1>${composer(true)}</div>`:`<div class="wrap"><p class="kick">Simulador del Módulo 6 - Habilidades Digitales e IA para la Práctica Docente</p><h1 class="hello" style="margin:10px 0 22px">¿Qué quieres practicar?</h1><div class="pick">${PICK.map(p=>`<button class="pk" data-tour="${p[0]}"><em>${p[1]}</em><b>${p[2]}</b><span>${p[3]}</span></button>`).join('')}</div>${composer(true)}</div>`;bindComposer();view.querySelectorAll('.pk').forEach(b=>b.onclick=()=>startTour(b.dataset.tour))}
+ else if(S.screen==='home'){view.innerHTML=S.tour?`<div class="wrap"><h1 class="hello">¿Por dónde empezamos?</h1>${composer(true)}</div>`:`<div class="wrap"><p class="kick">Simulador del Módulo 6 - Habilidades Digitales e IA para la Práctica Docente</p><h1 class="hello" style="margin:10px 0 22px">¿Qué quieres practicar?</h1><div class="pick">${PICK.map(p=>`<button class="pk${DONE.has(p[0])?' hecho':''}" data-tour="${p[0]}"><em>${p[1]}</em><b>${p[2]}</b><span>${p[3]}</span></button>`).join('')}</div>${composer(true)}</div>`;bindComposer();view.querySelectorAll('.pk').forEach(b=>b.onclick=()=>startTour(b.dataset.tour))}
  else if(S.screen==='chat'){view.innerHTML=`<div class="wrap" id="thread">${S.msgs.map(msgHTML).join('')}</div>`;composer(false);bindComposer();bindThread()}
  else if(S.screen==='board'){comp.innerHTML='';view.innerHTML=BOARD[S.board]();if(BIND[S.board])BIND[S.board]()}
  else if(S.screen==='skills'){comp.innerHTML='';view.innerHTML=skillsHTML();bindSkills()}
